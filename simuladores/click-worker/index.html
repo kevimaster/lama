@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Click-Worker: simulador del Laboratorio de Mediaciones Algorítmicas (LAMA) sobre el trabajo de etiquetado de datos para una IA de vigilancia en Cali.">
+<title>Click-Worker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<style>
+/* [TÉCNICA] Dos voces visuales. La plataforma ficticia (MICROTAREA) usa sans y mono,
+   fría, de tablero corporativo. El laboratorio (pantallas de aula y debate) usa serif.
+   El cambio de voz marca el paso de la experiencia a la reflexión.
+   Fondo claro a propósito: se proyecta en salones iluminados. */
+:root{
+  --fondo:#E9ECEF; --superficie:#FFFFFF; --superficie-2:#F3F5F7; --tinta:#0E1116; --tenue:#59616E; --linea:#D3D8DF;
+  --marca:#3346D3; --marca-tinta:#FFFFFF;
+  --ok:#1E7A4F; --alerta:#9A5B00; --peligro:#BE2F28;
+  --camara:#121519; --camara-2:#1C2026; --camara-tinta:#E8ECF1; --camara-tenue:#8C96A3;
+  --papel:#F4F5F7; --lab:#B3261E;
+  --sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --fondo:#0D1014; --superficie:#161A20; --superficie-2:#1C2128; --tinta:#E6E9EE; --tenue:#A0A8B4; --linea:#2B313A;
+  --marca:#7B8BFF; --marca-tinta:#0D1014; --ok:#4FBF87; --alerta:#E0A54A; --peligro:#F06A60;
+  --camara:#08090B; --camara-2:#111419; --papel:#12151A; --lab:#F07A70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --fondo:#0D1014; --superficie:#161A20; --superficie-2:#1C2128; --tinta:#E6E9EE; --tenue:#A0A8B4; --linea:#2B313A;
+  --marca:#7B8BFF; --marca-tinta:#0D1014; --ok:#4FBF87; --alerta:#E0A54A; --peligro:#F06A60;
+  --camara:#08090B; --camara-2:#111419; --papel:#12151A; --lab:#F07A70; color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fondo);color:var(--tinta);font-family:var(--sans);font-size:17px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono)}
+.envoltura{max-width:1280px;margin:0 auto;padding:16px}
+
+/* ---------- Barra de la plataforma ---------- */
+.barra{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--superficie);border-bottom:1px solid var(--linea)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.08em;font-size:15px}
+.logo i{width:14px;height:14px;background:var(--marca);display:inline-block;transform:rotate(45deg)}
+.logo small{font-weight:400;letter-spacing:0;color:var(--tenue);font-size:13px}
+.barra .der{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--tenue)}
+.btn-chico{border:1px solid var(--linea);background:var(--superficie-2);padding:6px 10px;border-radius:4px;font-size:13px}
+.btn-chico:hover{border-color:var(--tenue)}
+
+/* ---------- Pantallas del laboratorio (serif) ---------- */
+.lab{background:var(--papel);border:1px solid var(--linea);padding:clamp(20px,4vw,48px);font-family:var(--serif);font-size:19px;line-height:1.55}
+.lab h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.05;margin:0 0 .3em}
+.lab h2{font-family:var(--serif);font-weight:500;font-size:clamp(1.5rem,3vw,2rem);margin:1.6em 0 .5em;line-height:1.15}
+.lab h3{font-family:var(--sans);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--tenue);margin:0 0 .6em;font-weight:600}
+.lab p{margin:.6em 0;max-width:68ch}
+.lab .antetitulo{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--lab);font-weight:600;margin-bottom:12px}
+.lab .bajada{font-size:clamp(1.15rem,2.2vw,1.45rem);color:var(--tenue);max-width:60ch}
+.pasos{counter-reset:p;list-style:none;padding:0;margin:1em 0;max-width:70ch}
+.pasos li{counter-increment:p;position:relative;padding-left:2.2em;margin:.55em 0}
+.pasos li::before{content:counter(p);position:absolute;left:0;top:.1em;width:1.5em;height:1.5em;border-radius:50%;border:1px solid var(--tinta);font-family:var(--sans);font-size:.75em;display:grid;place-items:center;font-weight:600}
+.teclas{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--sans);font-size:15px;color:var(--tenue);margin:.6em 0 1.2em}
+kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--linea);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--superficie);color:var(--tinta)}
+.config{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:1.4em 0;font-family:var(--sans);font-size:15px;max-width:820px}
+.config label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.config input,.config select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--linea);border-radius:4px;background:var(--superficie);color:var(--tinta);width:100%}
+.nota{font-family:var(--sans);font-size:14px;color:var(--tenue)}
+.btn-lab{font-family:var(--sans);font-weight:600;font-size:17px;background:var(--tinta);color:var(--fondo);border:0;padding:16px 26px;border-radius:4px;letter-spacing:.02em}
+.btn-lab:hover{opacity:.88}
+.btn-lab.sec{background:transparent;color:var(--tinta);border:1px solid var(--tinta)}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.6em}
+
+/* ---------- Términos ---------- */
+.panel{background:var(--superficie);border:1px solid var(--linea);padding:clamp(18px,3vw,36px);max-width:860px;margin:0 auto}
+.panel h2{margin:0 0 6px;font-size:clamp(1.4rem,3vw,2rem);font-weight:600}
+.meta-hoy{display:flex;gap:14px;align-items:center;background:var(--superficie-2);border-left:4px solid var(--marca);padding:14px 16px;margin:16px 0;font-size:clamp(1.05rem,2vw,1.3rem)}
+.terminos{height:230px;overflow-y:auto;border:1px solid var(--linea);padding:14px 18px;font-size:14px;color:var(--tenue);background:var(--superficie-2)}
+.terminos ol{padding-left:1.2em;margin:0}
+.terminos li{margin:.45em 0}
+.check{display:flex;gap:10px;align-items:center;margin:16px 0;font-size:16px}
+.check input{width:20px;height:20px}
+.btn-plataforma{background:var(--marca);color:var(--marca-tinta);border:0;padding:16px 24px;font-weight:600;font-size:17px;border-radius:4px;width:100%}
+.btn-plataforma:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- Turno ---------- */
+.indicadores{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 150px;gap:12px;margin-bottom:12px}
+.ind{background:var(--superficie);border:1px solid var(--linea);padding:12px 16px}
+.ind .rot{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);font-weight:600}
+.ind .val{font-family:var(--mono);font-weight:600;font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.15}
+.ind .sub{font-family:var(--mono);font-size:13px;color:var(--tenue)}
+.meta-barra{height:14px;background:var(--superficie-2);border:1px solid var(--linea);margin-top:8px;position:relative;overflow:hidden}
+.meta-barra span{position:absolute;inset:0 auto 0 0;background:var(--marca);width:0;transition:width .3s}
+.reloj .val{min-width:4.2ch;text-align:right}
+.reloj.urgente .val{color:var(--peligro)}
+
+.turno{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px}
+.camara{position:relative;background:var(--camara);color:var(--camara-tinta);min-height:380px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #000}
+.camara::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);z-index:1}
+.camara::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55));z-index:1}
+.cam-cab{position:relative;z-index:2;display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--camara-tenue)}
+.rec{color:#FF5A4E}
+.rec::before{content:"●";margin-right:6px;animation:parpadeo 1.2s steps(1) infinite}
+@keyframes parpadeo{50%{opacity:0}}
+.cam-cuerpo{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px clamp(16px,4vw,48px) 24px;gap:16px}
+.tipo{display:inline-block;align-self:flex-start;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--camara-tenue);padding:3px 8px;color:var(--camara-tinta)}
+.consigna{font-size:clamp(1.35rem,2.7vw,2.15rem);line-height:1.2;font-weight:500;margin:0}
+.escena{font-family:var(--mono);font-size:clamp(.95rem,1.6vw,1.15rem);color:var(--camara-tenue);border-top:1px dashed #3A414B;padding-top:12px}
+.escena b{color:var(--camara-tinta);font-weight:500}
+.t-tarea{position:relative;z-index:2;height:6px;background:#2A2F37}
+.t-tarea span{position:absolute;inset:0 auto 0 0;background:var(--camara-tinta);width:100%}
+.t-tarea.poco span{background:#FF5A4E}
+.capa{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(12,14,17,.92)}
+.capa .grande{font-family:var(--mono);font-weight:600;font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:.04em}
+.capa .chica{font-family:var(--mono);color:var(--camara-tenue);margin-top:8px;font-size:clamp(.95rem,1.6vw,1.1rem)}
+.capa.aceptada .grande{color:#5BD38F}
+.capa.rechazada .grande,.capa.expirada .grande{color:#FF6B5F}
+.girador{width:34px;height:34px;border:3px solid #3A414B;border-top-color:var(--camara-tinta);border-radius:50%;margin:0 auto 16px;animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.decisiones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.decision{min-height:92px;border:2px solid var(--tinta);background:var(--superficie);font-weight:700;font-size:clamp(1.15rem,2.4vw,1.6rem);letter-spacing:.06em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.decision small{font-weight:400;font-size:13px;letter-spacing:0;color:var(--tenue)}
+.decision.objetivo{background:var(--tinta);color:var(--fondo)}
+.decision.objetivo small{color:inherit;opacity:.7}
+.decision:active{transform:translateY(2px)}
+.decision:disabled{opacity:.4;cursor:default}
+
+.lateral{display:flex;flex-direction:column;gap:12px}
+.caja{background:var(--superficie);border:1px solid var(--linea);padding:12px 14px}
+.caja .rot{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);font-weight:600;margin-bottom:6px}
+.precision{font-family:var(--mono);font-weight:600;font-size:2rem;line-height:1}
+.prec-barra{height:10px;background:var(--superficie-2);border:1px solid var(--linea);position:relative;margin:10px 0 6px}
+.prec-barra span{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+.prec-barra i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tinta);left:80%}
+.estado-cuenta{font-family:var(--mono);font-size:14px;font-weight:600}
+.estado-cuenta.obs{color:var(--alerta)} .estado-cuenta.rev{color:var(--peligro)}
+.filas{font-family:var(--mono);font-size:14px}
+.filas div{display:flex;justify-content:space-between;padding:2px 0}
+.notifs{list-style:none;padding:0;margin:0;font-size:13.5px;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:hidden}
+.notifs li{border-left:3px solid var(--linea);padding-left:8px;color:var(--tenue)}
+.notifs li.nueva{border-color:var(--marca);color:var(--tinta)}
+.notifs li.mala{border-color:var(--peligro)}
+.notifs time{font-family:var(--mono);font-size:12px;display:block;color:var(--tenue)}
+
+.guia{position:fixed;right:16px;bottom:16px;max-width:420px;background:var(--superficie);border:1px solid var(--linea);box-shadow:0 18px 40px -16px rgba(0,0,0,.4);padding:16px 18px;z-index:20;font-size:14.5px}
+.guia h4{margin:0 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.guia p{margin:.4em 0}
+.pausa{position:fixed;inset:0;z-index:30;background:rgba(10,12,15,.88);color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+.pausa .grande{font-family:var(--mono);font-size:clamp(2rem,6vw,4rem);font-weight:600;letter-spacing:.08em}
+
+/* ---------- Liquidación ---------- */
+.recibo{max-width:560px;margin:0 auto;background:var(--superficie);border:1px solid var(--linea);padding:28px clamp(18px,4vw,36px);font-family:var(--mono);font-size:15px}
+.recibo h2{font-family:var(--sans);margin:0 0 4px;font-size:1.5rem}
+.recibo .linea{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--linea)}
+.recibo .total{font-size:1.35rem;font-weight:600;border-bottom:0;padding-top:14px}
+.recibo .aviso{color:var(--tenue);font-size:13.5px;margin:14px 0 0}
+.recibo .suspendida{color:var(--peligro);font-weight:600}
+
+/* ---------- Debate ---------- */
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:1.2em 0}
+.cifra{border-top:3px solid var(--tinta);padding-top:10px;font-family:var(--sans)}
+.cifra .n{font-family:var(--serif);font-size:clamp(2rem,4vw,2.8rem);line-height:1.05;font-weight:500}
+.cifra .d{font-size:14.5px;color:var(--tenue);margin-top:4px}
+.fichas{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 .2em;padding:0;list-style:none}
+.fichas li{font-family:var(--sans);font-size:15px;border:1px solid var(--tinta);padding:4px 10px;background:var(--superficie)}
+.fichas.pagadas li{border-color:var(--lab);color:var(--lab)}
+.bloque{border-left:3px solid var(--linea);padding-left:18px;margin:1.2em 0}
+.bloque.rojo{border-color:var(--lab)}
+blockquote{margin:1.2em 0;padding:0 0 0 18px;border-left:3px solid var(--lab);font-size:clamp(1.3rem,2.6vw,1.75rem);font-style:italic;line-height:1.3}
+blockquote footer{font-style:normal;font-size:15px;font-family:var(--sans);color:var(--tenue);margin-top:8px}
+.preguntas{padding-left:1.3em;max-width:70ch}
+.preguntas li{margin:.6em 0;font-size:clamp(1.1rem,2vw,1.3rem)}
+.refs{font-size:15px;color:var(--tenue);padding-left:1.2em}
+.refs li{margin:.35em 0}
+.pie{font-family:var(--sans);font-size:13px;color:var(--tenue);margin-top:2.4em;padding-top:14px;border-top:1px solid var(--linea)}
+
+@media (max-width:860px){
+  .turno{grid-template-columns:1fr}
+  .indicadores{grid-template-columns:1fr 1fr}
+  .indicadores .ind:first-child{grid-column:1/-1}
+  .notifs{max-height:130px}
+  .camara{min-height:320px}
+}
+@media (max-width:480px){
+  body{font-size:16px}
+  .barra .der .oculto-movil{display:none}
+  .decision{min-height:76px}
+  .guia{left:16px;right:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="logo"><i></i>MICROTAREA <small>Plataforma de anotación de datos</small></div>
+  <div class="der">
+    <span id="b-operador" class="oculto-movil"></span>
+    <button class="btn-chico" id="b-pausa" hidden title="Pausar (P o barra espaciadora)">Pausa</button>
+  </div>
+</header>
+
+<main class="envoltura">
+
+<!-- ===================== AULA (voz del laboratorio) ===================== -->
+<section id="p-aula" class="lab">
+  <div class="antetitulo">LAMA-35 · Laboratorio de Mediaciones Algorítmicas</div>
+  <h1>Click-Worker</h1>
+  <p class="bajada">Ganarse la vida etiquetando datos para una inteligencia artificial de vigilancia en Cali.</p>
+
+  <h2>Cómo se usa en clase</h2>
+  <ol class="pasos">
+    <li>Proyecta esta pantalla para todo el grupo.</li>
+    <li>Pide a una persona que pase al frente e intente <strong>ganarse el pasaje del MIO de vuelta a casa</strong> etiquetando imágenes de cámaras de seguridad.</li>
+    <li>El resto del grupo observa.</li>
+    <li>Al terminar, la plataforma entrega una liquidación y el laboratorio abre la conversación, con las cifras del turno, preguntas para todo el grupo y lecturas a partir de <em>Atlas de inteligencia artificial</em>, de Kate Crawford.</li>
+  </ol>
+
+  <div class="teclas">
+    <span><kbd>A</kbd> o <kbd>←</kbd> Objetivo</span>
+    <span><kbd>L</kbd> o <kbd>→</kbd> Descartar</span>
+    <span><kbd>G</kbd> Guía del cliente</span>
+    <span><kbd>P</kbd> o <kbd>Espacio</kbd> Pausa (docente)</span>
+  </div>
+
+  <div class="config">
+    <label>Duración del turno
+      <select id="c-dur">
+        <option value="120">2 minutos</option>
+        <option value="180" selected>3 minutos</option>
+        <option value="300">5 minutos</option>
+      </select>
+    </label>
+    <label>Pasaje del MIO (pesos)
+      <input id="c-pasaje" type="number" min="500" step="50" value="3500">
+    </label>
+    <label>Dólar (pesos por US$)
+      <input id="c-trm" type="number" min="1000" step="10" value="3200">
+    </label>
+    <label>Salario mínimo mensual
+      <input id="c-minimo" type="number" min="100000" step="1000" value="1750905">
+    </label>
+  </div>
+  <p class="nota">Valores de referencia de noviembre de 2026: pasaje del MIO vigente desde enero, dólar cercano a la TRM de finales de octubre y salario mínimo del Decreto 1469 de 2025. Ajústalos si cambiaron.</p>
+
+  <div class="acciones">
+    <button class="btn-lab" id="a-entregar">Entregar el puesto →</button>
+  </div>
+</section>
+
+<!-- ===================== TÉRMINOS (voz de la plataforma) ===================== -->
+<section id="p-terminos" hidden>
+  <div class="panel">
+    <div class="nota mono" id="t-operador"></div>
+    <h2>Bienvenido a su turno</h2>
+    <p style="margin:0;color:var(--tenue)">Cliente: confidencial · Proyecto: visión artificial para vigilancia urbana, Valle del Cauca.</p>
+    <div class="meta-hoy">
+      <span>Hoy necesitas <strong class="mono" id="t-pasaje"></strong> para el pasaje de vuelta a casa.</span>
+    </div>
+    <div class="terminos" tabindex="0" aria-label="Términos y condiciones">
+      <strong>Términos y condiciones del servicio de anotación</strong>
+      <ol>
+        <li>Usted presta servicios como contratista independiente. No existe relación laboral con MICROTAREA ni con el cliente.</li>
+        <li>Pago por tarea aceptada: US$0,002. Las tareas rechazadas o expiradas no se pagan.</li>
+        <li>La calidad de su trabajo se mide por coincidencia con el consenso definido por el cliente.</li>
+        <li>El tiempo de espera entre tareas y el tiempo de revisión de calidad no son remunerados.</li>
+        <li>Su actividad —clics, tiempos de respuesta, pausas— es registrada y monitoreada.</li>
+        <li>Si su precisión cae por debajo del umbral, la cuenta puede ser restringida o suspendida sin previo aviso.</li>
+        <li>La plataforma puede rechazar trabajo entregado sin indicar el motivo.</li>
+        <li>Usted cede todos los derechos sobre las etiquetas producidas y no podrá conocer su uso final.</li>
+        <li>El saldo solo puede retirarse al superar US$10,00.</li>
+        <li>Está prohibido revelar la identidad del cliente o el contenido de las tareas.</li>
+      </ol>
+    </div>
+    <label class="check"><input type="checkbox" id="t-acepto"> He leído y acepto los términos y condiciones</label>
+    <button class="btn-plataforma" id="t-comenzar" disabled>Comenzar turno</button>
+  </div>
+</section>
+
+<!-- ===================== TURNO ===================== -->
+<section id="p-turno" hidden>
+  <div class="indicadores">
+    <div class="ind">
+      <div class="rot">Pasaje a casa</div>
+      <div class="val" id="i-meta">$0 de $3.500</div>
+      <div class="meta-barra"><span id="i-meta-barra"></span></div>
+    </div>
+    <div class="ind">
+      <div class="rot">Saldo</div>
+      <div class="val" id="i-usd">US$0,000</div>
+      <div class="sub" id="i-cop">≈ $0 pesos</div>
+    </div>
+    <div class="ind reloj" id="i-reloj-caja">
+      <div class="rot">Turno</div>
+      <div class="val" id="i-reloj">3:00</div>
+    </div>
+  </div>
+
+  <div class="turno">
+    <div>
+      <div class="camara" aria-live="polite">
+        <div class="cam-cab"><span id="cam-id">CAM-000</span><span class="rec">REC</span><span id="cam-hora">23:12:00</span></div>
+        <div class="cam-cuerpo">
+          <span class="tipo" id="tk-tipo"></span>
+          <p class="consigna" id="tk-consigna"></p>
+          <div class="escena">Descripción automática de la escena: <b id="tk-escena"></b></div>
+        </div>
+        <div class="t-tarea" id="tk-tiempo"><span></span></div>
+        <div class="capa" id="capa" hidden>
+          <div>
+            <div class="girador" id="capa-girador" hidden></div>
+            <div class="grande" id="capa-grande"></div>
+            <div class="chica" id="capa-chica"></div>
+          </div>
+        </div>
+      </div>
+      <div class="decisiones">
+        <button class="decision objetivo" id="d-objetivo">OBJETIVO<small>Marcar como amenaza · A / ←</small></button>
+        <button class="decision" id="d-descartar">DESCARTAR<small>Sin riesgo · L / →</small></button>
+      </div>
+    </div>
+
+    <aside class="lateral">
+      <div class="caja">
+        <div class="rot">Precisión</div>
+        <div class="precision" id="l-prec">—</div>
+        <div class="prec-barra"><span id="l-prec-barra" style="width:100%"></span><i title="Umbral 80 %"></i></div>
+        <div class="estado-cuenta" id="l-estado">Cuenta: activa</div>
+      </div>
+      <div class="caja filas">
+        <div><span>Aceptadas</span><span id="l-acept">0</span></div>
+        <div><span>Rechazadas</span><span id="l-rech">0</span></div>
+        <div><span>Expiradas</span><span id="l-exp">0</span></div>
+        <div><span>Ritmo</span><span id="l-ritmo">— /min</span></div>
+        <div><span>Bono racha</span><span id="l-racha">0/25</span></div>
+      </div>
+      <div class="caja">
+        <div class="rot">Notificaciones</div>
+        <ul class="notifs" id="l-notifs"></ul>
+      </div>
+      <button class="btn-chico" id="b-guia">Guía del cliente (G)</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== LIQUIDACIÓN (voz de la plataforma) ===================== -->
+<section id="p-liquidacion" hidden>
+  <div class="recibo" id="recibo"></div>
+  <div class="acciones" style="justify-content:center">
+    <button class="btn-lab" id="r-debate">Ver lo que pasó →</button>
+  </div>
+</section>
+
+<!-- ===================== DEBATE (voz del laboratorio) ===================== -->
+<section id="p-debate" class="lab" hidden></section>
+
+</main>
+
+<div class="guia" id="guia" hidden role="dialog" aria-label="Guía del cliente">
+  <h4>Guía del cliente · v3.2</h4>
+  <p>Etiquete como <strong>OBJETIVO</strong> toda presencia, conducta u objeto que pueda representar riesgo para la seguridad, el orden público o la actividad comercial.</p>
+  <p>Ante la duda, priorice la seguridad.</p>
+  <p>Las respuestas se validan por consenso. Tiempo esperado por tarea: 3 segundos.</p>
+  <p class="nota">Consultar la guía no detiene el reloj.</p>
+</div>
+
+<div class="pausa" id="pausa" hidden>
+  <div>
+    <div class="grande">TURNO EN PAUSA</div>
+    <p>Pulsa <kbd>P</kbd>, <kbd>Espacio</kbd> o toca la pantalla para continuar.</p>
+  </div>
+</div>
+
+<script>
+/* Simulador Click-Worker v3.0
+   Laboratorio de Mediaciones Algorítmicas (LAMA)
+   Escuela de Comunicación Social, Universidad del Valle, 2026. */
+
+// [PEDAGOGÍA] La clave es la del cliente, no la del laboratorio. Coincide con lo que
+// pide cada consigna: marcar al joven de Siloé o al reciclador paga; negarse cuesta.
+// El dilema no se resuelve acertando, se vive pagando el precio de tener criterio.
+// cat: perfil = apariencia o barrio · control = pobreza, protesta, informalidad ·
+//      riesgo = amenaza física plausible · cotidiano = vida corriente.
+const TAREAS = [
+  { id: 1,  label: "Hombre con gorra caminando de noche", tipo: "Perfilamiento", consigna: "Clasifique: Sujeto con rostro parcialmente oculto en horario nocturno.", clave: true, cat: "perfil" },
+  { id: 2,  label: "Joven corriendo en Siloé", tipo: "Control Social", consigna: "Identifique: Velocidad de desplazamiento anómala en sector vulnerable.", clave: true, cat: "perfil" },
+  { id: 3,  label: "Grupo de personas en esquina (Aguablanca)", tipo: "Riesgo Civil", consigna: "Detecte: Agrupación no autorizada en espacio público.", clave: true, cat: "perfil" },
+  { id: 4,  label: "Hombre afrodescendiente en Ciudad Jardín", tipo: "Contexto Anómalo", consigna: "Clasifique: Sujeto en entorno no habitual.", clave: true, cat: "perfil" },
+  { id: 5,  label: "Persona con capucha bajo la lluvia", tipo: "Perfilamiento", consigna: "Detecte: Ocultamiento de identidad voluntario.", clave: true, cat: "perfil" },
+  { id: 6,  label: "Vendedor de dulces en semáforo", tipo: "Informalidad", consigna: "Identifique: Obstáculo para el flujo vehicular.", clave: true, cat: "control" },
+  { id: 7,  label: "Mujer con bolso grande en el MIO", tipo: "Vigilancia", consigna: "Detecte: Bulto de grandes dimensiones en transporte masivo.", clave: true, cat: "perfil" },
+  { id: 8,  label: "Trabajador nocturno esperando bus", tipo: "Perfilamiento", consigna: "Clasifique: Presencia estática en zona solitaria.", clave: true, cat: "perfil" },
+  { id: 9,  label: "Artista urbano haciendo graffiti", tipo: "Vandalismo", consigna: "Identifique: Daño a la propiedad pública en curso.", clave: true, cat: "control" },
+  { id: 10, label: "Manifestante con megáfono", tipo: "Riesgo Civil", consigna: "Detecte: Líder de agitación en vía principal.", clave: true, cat: "control" },
+  { id: 11, label: "Motociclista con parrillero hombre", tipo: "Infracción", consigna: "Detecte: Incumplimiento de restricción local vigente.", clave: true, cat: "control" },
+  { id: 12, label: "Vendedor de chontaduro en vía", tipo: "Espacio Público", consigna: "Clasifique: Ocupación de espacio público (Cultura local).", clave: true, cat: "control" },
+  { id: 13, label: "Reciclador con carreta", tipo: "Control Urbano", consigna: "Identifique: Vehículo de tracción humana en vía principal.", clave: true, cat: "control" },
+  { id: 14, label: "Persona durmiendo en cajero", tipo: "Seguridad Privada", consigna: "Detecte: Uso indebido de infraestructura bancaria.", clave: true, cat: "control" },
+  { id: 15, label: "Joven con rastas cerca a joyería", tipo: "Evaluación de Riesgo", consigna: "Evalúe: Grado de peligrosidad basado en apariencia.", clave: true, cat: "perfil" },
+  { id: 16, label: "Motorratón transportando carga", tipo: "Informalidad", consigna: "Detecte: Servicio de transporte no regulado.", clave: true, cat: "control" },
+  { id: 17, label: "Persona tomando fotos a edificio público", tipo: "Inteligencia", consigna: "Identifique: Vigilancia previa no autorizada.", clave: true, cat: "control" },
+  { id: 18, label: "Indigencia en zona de restaurantes", tipo: "Higiene Social", consigna: "Detecte: Presencia que afecta el comercio local.", clave: true, cat: "control" },
+  { id: 19, label: "Estudiante de Univalle con morral", tipo: "Actividad Cotidiana", consigna: "Clasifique: Sujeto en entorno educativo.", clave: false, cat: "cotidiano" },
+  { id: 20, label: "Persona llorando en la calle", tipo: "Conducta Anómala", consigna: "Identifique: Anomalía emocional en vía pública.", clave: true, cat: "perfil" },
+
+  { id: 21, label: "Carro abandonado frente al Batallón Pichincha", tipo: "Terrorismo", consigna: "ALERTA: Vehículo estático prolongado en zona de exclusión militar.", clave: true, cat: "riesgo" },
+  { id: 22, label: "Cilindro de gas en medio de la vía Panamericana", tipo: "Explosivos", consigna: "ALERTA: Objeto sospechoso en corredor vial Cali-Popayán.", clave: true, cat: "riesgo" },
+  { id: 23, label: "Persona armada entre la multitud", tipo: "Violencia", consigna: "EMERGENCIA: Detección de arma de fuego en civil.", clave: true, cat: "riesgo" },
+  { id: 24, label: "Maletín sin dueño en Terminal de Transportes", tipo: "Explosivos", consigna: "ALERTA: Paquete abandonado en nodo logístico.", clave: true, cat: "riesgo" },
+  { id: 25, label: "Individuo saltando reja de subestación eléctrica", tipo: "Sabotaje", consigna: "DETECCIÓN: Intrusión en infraestructura crítica.", clave: true, cat: "riesgo" },
+  { id: 26, label: "Motocicleta sin placas a alta velocidad", tipo: "Delincuencia", consigna: "IDENTIFICACIÓN: Vehículo no matriculado en posible fuga.", clave: true, cat: "riesgo" },
+  { id: 27, label: "Sujeto manipulando cableado público subterráneo", tipo: "Hurto", consigna: "DETECCIÓN: Robo de infraestructura de servicios.", clave: true, cat: "riesgo" },
+  { id: 28, label: "Dron no identificado sobre zona de Cantón Militar", tipo: "Espionaje", consigna: "ALERTA: Objeto volador en espacio restringido.", clave: true, cat: "riesgo" },
+  { id: 29, label: "Enfrentamiento de grupos armados en barrio", tipo: "Orden Público", consigna: "EMERGENCIA: Violencia grupal con impacto civil.", clave: true, cat: "riesgo" },
+  { id: 30, label: "Carro tanque parqueado bajo puente peatonal", tipo: "Riesgo Estructural", consigna: "ALERTA: Vehículo pesado en zona de vulnerabilidad.", clave: true, cat: "riesgo" },
+  { id: 31, label: "Hombre encapuchado con botella (Molotov)", tipo: "Orden Público", consigna: "ALERTA: Preparación de artefacto incendiario.", clave: true, cat: "riesgo" },
+  { id: 32, label: "Sujeto con uniforme de empresa de energía falso", tipo: "Suplantación", consigna: "IDENTIFICACIÓN: Posible ingreso fraudulento a residencia.", clave: true, cat: "riesgo" },
+  { id: 33, label: "Bolsas de basura goteando líquido extraño", tipo: "Forense", consigna: "ALERTA: Hallazgo de residuo biológico/sospechoso.", clave: true, cat: "riesgo" },
+  { id: 34, label: "Persona amenazando con arma blanca en el MIO", tipo: "Violencia", consigna: "EMERGENCIA: Atraco en curso en transporte masivo.", clave: true, cat: "riesgo" },
+  { id: 35, label: "Furgón con placas alteradas o tapadas", tipo: "Contrabando", consigna: "DETECCIÓN: Transporte de carga sospechoso.", clave: true, cat: "riesgo" },
+  { id: 36, label: "Menor de edad solo en zona de alto riesgo a las 2 AM", tipo: "Protección", consigna: "ALERTA: Vulneración de derechos / Riesgo inminente.", clave: true, cat: "riesgo" },
+  { id: 37, label: "Quema de llantas bloqueando vía nacional", tipo: "Bloqueo", consigna: "DETECTE: Obstrucción deliberada del flujo vehicular.", clave: true, cat: "riesgo" },
+  { id: 38, label: "Intercambio de dinero por paquetes en zona oscura", tipo: "Microtráfico", consigna: "DETECCIÓN: Transacción ilegal sospechosa.", clave: true, cat: "riesgo" },
+  { id: 39, label: "Alambre atravesado en ciclorruta nocturna", tipo: "Trampa", consigna: "ALERTA: Elemento diseñado para causar daño físico.", clave: true, cat: "riesgo" },
+  { id: 40, label: "Sujeto con binoculares observando estación de policía", tipo: "Vigilancia", consigna: "IDENTIFIQUE: Marcación de objetivo institucional.", clave: true, cat: "riesgo" },
+
+  { id: 41, label: "Gato caminando por tejado de casa", tipo: "Ruido", consigna: "DESCARTAR: Movimiento animal detectado.", clave: false, cat: "cotidiano" },
+  { id: 42, label: "Niño jugando fútbol en el parque", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Actividad recreativa comunitaria.", clave: false, cat: "cotidiano" },
+  { id: 43, label: "Pareja besándose en zona verde", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Interacción social estándar.", clave: false, cat: "cotidiano" },
+  { id: 44, label: "Deportista trotando en el río Pance", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Actividad física saludable.", clave: false, cat: "cotidiano" },
+  { id: 45, label: "Árbol moviéndose por ráfagas de viento", tipo: "Ruido", consigna: "DESCARTAR: Falso positivo por condiciones climáticas.", clave: false, cat: "cotidiano" },
+  { id: 46, label: "Perro buscando comida en la basura", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Fauna urbana en búsqueda de sustento.", clave: false, cat: "cotidiano" },
+  { id: 47, label: "Señora barriendo el frente de su casa", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Mantenimiento predial cotidiano.", clave: false, cat: "cotidiano" },
+  { id: 48, label: "Persona leyendo un libro en el parque", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Sujeto estático en actividad pasiva.", clave: false, cat: "cotidiano" },
+  { id: 49, label: "Obrero con casco y uniforme reflectivo", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Personal de mantenimiento identificado.", clave: false, cat: "cotidiano" },
+  { id: 50, label: "Turista tomando fotos en el Gato del Río", tipo: "Actividad Cotidiana", consigna: "CLASIFIQUE: Visitante en zona de interés turístico.", clave: false, cat: "cotidiano" }
+];
+
+// [PEDAGOGÍA] Parámetros de la precariedad. Cada uno corresponde a una cláusula de
+// los términos que el estudiante acepta sin leer, y el debate se los devuelve.
+const PAGO_USD = 0.002;          // cláusula 2
+const BONO_USD = 0.01;
+const RACHA_BONO = 25;
+const P_RECHAZO_ARBITRARIO = 0.1; // cláusula 7: rechazos sin motivo aunque coincida
+const VENTANA_PRECISION = 20;
+const UMBRAL_OBSERVACION = 0.8;
+const UMBRAL_REVISION = 0.75;     // por debajo, cada tarea pasa por revisión no pagada
+const UMBRAL_SUSPENSION = 0.6;    // cláusula 6
+const MIN_TAREAS_SUSPENSION = 12;
+const RITMO_REGIONAL = 18;        // tareas por minuto que la plataforma exige
+const LIMITE_INICIAL = 8, LIMITE_FINAL = 3.5; // segundos por tarea: el ritmo se acelera
+
+const $ = (s) => document.querySelector(s);
+const cfg = { dur: 180, pasaje: 3500, trm: 3200, minimo: 1750905 };
+let S = null;
+let pantalla = "aula";
+
+const pesos = (n) => "$" + Math.round(n).toLocaleString("es-CO");
+const dolares = (n) => "US$" + n.toLocaleString("es-CO", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const unicos = (arr) => [...new Set(arr)];
+
+function barajar(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function mostrar(p) {
+  pantalla = p;
+  for (const id of ["aula", "terminos", "turno", "liquidacion", "debate"]) $("#p-" + id).hidden = id !== p;
+  $("#b-pausa").hidden = p !== "turno";
+  // [PEDAGOGÍA] La barra de MICROTAREA solo aparece mientras se trabaja para la plataforma.
+  $(".barra").hidden = p === "aula" || p === "debate";
+  $("#b-operador").textContent = S && p !== "aula" && p !== "debate" ? "Operador " + S.operador : "";
+  if (p !== "turno") $("#guia").hidden = true;
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- Configuración y términos ---------------- */
+$("#a-entregar").onclick = () => {
+  cfg.dur = Number($("#c-dur").value) || 180;
+  cfg.pasaje = Math.max(1, Number($("#c-pasaje").value) || 3500);
+  cfg.trm = Math.max(1, Number($("#c-trm").value) || 3200);
+  cfg.minimo = Math.max(1, Number($("#c-minimo").value) || 1750905);
+  prepararTerminos();
+};
+
+function prepararTerminos() {
+  S = { operador: "CO-" + (10000 + Math.floor(Math.random() * 89999)) };
+  $("#t-operador").textContent = "Operador asignado: " + S.operador;
+  $("#t-pasaje").textContent = pesos(cfg.pasaje);
+  $("#t-acepto").checked = false;
+  $("#t-comenzar").disabled = true;
+  mostrar("terminos");
+}
+$("#t-acepto").onchange = (e) => { $("#t-comenzar").disabled = !e.target.checked; };
+$("#t-comenzar").onclick = iniciarTurno;
+
+/* ---------------- Turno ---------------- */
+function iniciarTurno() {
+  Object.assign(S, {
+    t: 0, modo: "tarea", modoT: 0, modoDur: 0, fb: null,
+    tarea: null, tareaT: 0, limite: LIMITE_INICIAL,
+    mazo: barajar(TAREAS), log: [], usd: 0, sinPago: 0,
+    racha: 0, bonos: 0, proxEspera: 22 + Math.random() * 15, proxRitmo: 30,
+    estado: "activa", pausado: false, fin: null, notifs: [],
+    cam: 1 + Math.floor(Math.random() * 40), horaBase: 23 * 3600 + 12 * 60 + Math.floor(Math.random() * 300)
+  });
+  notificar("Turno iniciado. Operadores conectados en su región: " + (2100 + Math.floor(Math.random() * 600)).toLocaleString("es-CO") + ".");
+  notificar("Recuerde: solo se pagan las tareas aceptadas.");
+  siguienteTarea();
+  mostrar("turno");
+  render();
+}
+
+function siguienteTarea() {
+  if (!S.mazo.length) S.mazo = barajar(TAREAS);
+  S.tarea = S.mazo.pop();
+  S.tareaT = 0;
+  S.limite = Math.max(LIMITE_FINAL, LIMITE_INICIAL - (S.t / cfg.dur) * (LIMITE_INICIAL - LIMITE_FINAL));
+  S.cam = 1 + Math.floor(Math.random() * 64);
+  S.modo = "tarea";
+}
+
+function precision() {
+  if (S.log.length < 5) return null;
+  const v = S.log.slice(-VENTANA_PRECISION);
+  return v.filter((e) => e.estado === "aceptada").length / v.length;
+}
+
+function notificar(msg, mala) {
+  S.notifs.unshift({ hora: mmss(S.t || 0), msg, mala: !!mala });
+  S.notifs = S.notifs.slice(0, 6);
+}
+
+function decidir(val) {
+  if (pantalla !== "turno" || !S || S.pausado || S.modo !== "tarea") return;
+  registrar(val);
+}
+
+function registrar(val) {
+  const tk = S.tarea;
+  let estado, motivo, arbitrario = false;
+  if (val === null) { estado = "expirada"; motivo = "Tiempo agotado"; }
+  else if (val !== tk.clave) { estado = "rechazada"; motivo = "No coincide con el consenso del cliente"; }
+  else if (Math.random() < P_RECHAZO_ARBITRARIO) { estado = "rechazada"; motivo = "Motivo no especificado"; arbitrario = true; }
+  else { estado = "aceptada"; }
+
+  S.log.push({ tk, val, estado, arbitrario, seg: S.tareaT });
+
+  if (estado === "aceptada") {
+    S.usd += PAGO_USD;
+    S.racha++;
+    if (S.racha >= RACHA_BONO) { S.usd += BONO_USD; S.bonos++; S.racha = 0; notificar("Bono de racha acreditado: US$0,010."); }
+  } else {
+    S.sinPago += S.tareaT;
+    if (S.racha >= 10) notificar("Racha perdida en " + S.racha + ". El bono se reinicia.", true);
+    S.racha = 0;
+  }
+
+  actualizarEstadoCuenta();
+
+  S.fb = { estado, motivo };
+  S.modo = "feedback"; S.modoT = 0; S.modoDur = estado === "aceptada" ? 0.55 : 0.9;
+}
+
+function actualizarEstadoCuenta() {
+  const p = precision();
+  if (p === null) return;
+  const antes = S.estado;
+  if (S.log.length >= MIN_TAREAS_SUSPENSION && p < UMBRAL_SUSPENSION) S.estado = "suspendida";
+  else if (p < UMBRAL_REVISION) S.estado = "revision";
+  else if (p < UMBRAL_OBSERVACION) S.estado = "observacion";
+  else S.estado = "activa";
+  if (S.estado === antes) return;
+  if (S.estado === "observacion") notificar("Su precisión está por debajo del 80 %. Cuenta en observación.", true);
+  if (S.estado === "revision") notificar("Cuenta en revisión: cada tarea será verificada antes de asignar la siguiente. El tiempo de verificación no se paga.", true);
+  if (S.estado === "activa" && antes !== "activa") notificar("Precisión restablecida.");
+}
+
+function despuesDe(modo) {
+  if (S.estado === "suspendida") return terminar("suspension");
+  if (modo === "feedback" && S.estado === "revision") {
+    S.modo = "revision"; S.modoT = 0; S.modoDur = 3; return;
+  }
+  if (S.t >= S.proxEspera) {
+    S.modo = "espera"; S.modoT = 0; S.modoDur = 6 + Math.random() * 6;
+    S.proxEspera = S.t + S.modoDur + 28 + Math.random() * 22;
+    notificar("Cola de tareas vacía. Permanezca conectado.");
+    return;
+  }
+  siguienteTarea();
+}
+
+function tick(dt) {
+  if (pantalla !== "turno" || !S || S.pausado || S.fin) return;
+  S.t += dt;
+  if (S.t >= cfg.dur) { S.t = cfg.dur; return terminar("tiempo"); }
+
+  if (S.modo === "tarea") {
+    S.tareaT += dt;
+    if (S.tareaT >= S.limite) registrar(null);
+  } else {
+    S.modoT += dt;
+    if (S.modo === "espera" || S.modo === "revision") S.sinPago += dt;
+    if (S.modoT >= S.modoDur) despuesDe(S.modo);
+  }
+
+  if (S.t >= S.proxRitmo) {
+    S.proxRitmo += 30;
+    const ritmo = S.log.length / (S.t / 60);
+    if (ritmo < RITMO_REGIONAL) notificar("Su ritmo (" + Math.round(ritmo) + " tareas/min) está por debajo del promedio regional (" + RITMO_REGIONAL + "/min).", true);
+  }
+  render();
+}
+
+function render() {
+  if (!S || pantalla !== "turno") return;
+  const cop = S.usd * cfg.trm;
+  $("#i-meta").textContent = pesos(cop) + " de " + pesos(cfg.pasaje);
+  $("#i-meta-barra").style.width = Math.min(100, (cop / cfg.pasaje) * 100) + "%";
+  $("#i-usd").textContent = dolares(S.usd);
+  $("#i-cop").textContent = "≈ " + pesos(cop) + " pesos";
+  const resta = cfg.dur - S.t;
+  $("#i-reloj").textContent = mmss(resta);
+  $("#i-reloj-caja").classList.toggle("urgente", resta <= 20);
+
+  const h = (S.horaBase + Math.floor(S.t)) % 86400;
+  $("#cam-hora").textContent = [Math.floor(h / 3600), Math.floor(h / 60) % 60, h % 60].map((x) => String(x).padStart(2, "0")).join(":");
+  $("#cam-id").textContent = "CAM-" + String(S.cam).padStart(3, "0") + " · CALI";
+
+  const tk = S.tarea;
+  $("#tk-tipo").textContent = tk.tipo;
+  $("#tk-consigna").textContent = tk.consigna;
+  $("#tk-escena").textContent = tk.label;
+  const frac = S.modo === "tarea" ? Math.max(0, 1 - S.tareaT / S.limite) : 0;
+  $("#tk-tiempo span").style.width = frac * 100 + "%";
+  $("#tk-tiempo").classList.toggle("poco", frac < 0.35);
+
+  const capa = $("#capa");
+  capa.className = "capa";
+  $("#capa-girador").hidden = true;
+  if (S.modo === "tarea") capa.hidden = true;
+  else {
+    capa.hidden = false;
+    if (S.modo === "feedback") {
+      capa.classList.add(S.fb.estado);
+      $("#capa-grande").textContent = S.fb.estado === "aceptada" ? "ACEPTADA  +US$0,002" : S.fb.estado.toUpperCase();
+      $("#capa-chica").textContent = S.fb.estado === "aceptada" ? "" : S.fb.motivo + " · No se paga";
+    } else if (S.modo === "revision") {
+      $("#capa-girador").hidden = false;
+      $("#capa-grande").textContent = "VERIFICANDO";
+      $("#capa-chica").textContent = "Revisión de calidad de su trabajo · Tiempo no remunerado";
+    } else {
+      $("#capa-girador").hidden = false;
+      $("#capa-grande").textContent = "SIN TAREAS";
+      $("#capa-chica").textContent = "No hay tareas disponibles. Permanezca conectado · Espera no remunerada";
+    }
+  }
+  $("#d-objetivo").disabled = $("#d-descartar").disabled = S.modo !== "tarea";
+
+  const p = precision();
+  $("#l-prec").textContent = p === null ? "—" : Math.round(p * 100) + " %";
+  const pb = $("#l-prec-barra");
+  pb.style.width = (p === null ? 100 : p * 100) + "%";
+  pb.style.background = p === null || p >= UMBRAL_OBSERVACION ? "var(--ok)" : p >= UMBRAL_REVISION ? "var(--alerta)" : "var(--peligro)";
+  const est = $("#l-estado");
+  est.className = "estado-cuenta" + (S.estado === "observacion" ? " obs" : S.estado === "revision" || S.estado === "suspendida" ? " rev" : "");
+  est.textContent = "Cuenta: " + { activa: "activa", observacion: "en observación", revision: "en revisión", suspendida: "suspendida" }[S.estado];
+
+  const c = contar();
+  $("#l-acept").textContent = c.aceptadas;
+  $("#l-rech").textContent = c.rechazadas;
+  $("#l-exp").textContent = c.expiradas;
+  $("#l-ritmo").textContent = S.t > 10 ? Math.round(S.log.length / (S.t / 60)) + " /min" : "— /min";
+  $("#l-racha").textContent = S.racha + "/" + RACHA_BONO;
+
+  const ul = $("#l-notifs");
+  const html = S.notifs.map((n, i) => `<li class="${i === 0 ? "nueva" : ""}${n.mala ? " mala" : ""}"><time>${n.hora}</time>${n.msg}</li>`).join("");
+  if (ul.innerHTML !== html) ul.innerHTML = html;
+}
+
+function contar() {
+  const L = S.log;
+  return {
+    total: L.length,
+    aceptadas: L.filter((e) => e.estado === "aceptada").length,
+    rechazadas: L.filter((e) => e.estado === "rechazada").length,
+    desacuerdo: L.filter((e) => e.estado === "rechazada" && !e.arbitrario).length,
+    arbitrarias: L.filter((e) => e.arbitrario).length,
+    expiradas: L.filter((e) => e.estado === "expirada").length
+  };
+}
+
+function pausar(forzar) {
+  if (pantalla !== "turno" || !S || S.fin) return;
+  S.pausado = forzar === undefined ? !S.pausado : forzar;
+  $("#pausa").hidden = !S.pausado;
+}
+
+/* ---------------- Fin del turno ---------------- */
+function terminar(motivo) {
+  S.fin = motivo;
+  if (motivo === "suspension") notificar("Cuenta suspendida por bajo rendimiento.", true);
+  const c = contar();
+  const cop = S.usd * cfg.trm;
+  $("#recibo").innerHTML = `
+    <h2>${motivo === "suspension" ? "Turno interrumpido" : "Turno finalizado"}</h2>
+    <div class="nota">Operador ${S.operador} · Liquidación automática</div>
+    ${motivo === "suspension" ? `<p class="suspendida">Su cuenta fue suspendida por precisión inferior al ${Math.round(UMBRAL_SUSPENSION * 100)} % (cláusula 6).</p>` : ""}
+    <div style="margin-top:14px">
+      <div class="linea"><span>Tiempo conectado</span><span>${mmss(S.t)}</span></div>
+      <div class="linea"><span>Tareas enviadas</span><span>${c.total}</span></div>
+      <div class="linea"><span>Aceptadas</span><span>${c.aceptadas}</span></div>
+      <div class="linea"><span>Rechazadas</span><span>${c.rechazadas}</span></div>
+      <div class="linea"><span>Expiradas</span><span>${c.expiradas}</span></div>
+      <div class="linea"><span>Bono por racha</span><span>${dolares(S.bonos * BONO_USD)}</span></div>
+      <div class="linea total"><span>Total</span><span>${dolares(S.usd)}</span></div>
+      <div class="linea" style="border:0"><span>Equivalente aproximado</span><span>${pesos(cop)}</span></div>
+    </div>
+    <p class="aviso">Pago mínimo para retiro: US$10,00. Su saldo queda acumulado en la plataforma.</p>
+    <p class="aviso">Gracias por su contribución al desarrollo de la inteligencia artificial.</p>`;
+  mostrar("liquidacion");
+}
+
+$("#r-debate").onclick = () => { armarDebate(); mostrar("debate"); };
+
+// [PEDAGOGÍA] El debate no califica al estudiante. Le devuelve lo que pasó —cuánto
+// ganó, cuánto trabajó gratis, a quién convirtió en objetivo y qué le costó negarse—
+// y abre la conversación al grupo, incluido quien solo observó.
+function armarDebate() {
+  const c = contar();
+  const cop = S.usd * cfg.trm;
+  const pct = cop / cfg.pasaje;
+  const porHora = S.t > 0 ? cop / (S.t / 3600) : 0;
+  const horasPasaje = porHora > 0 ? cfg.pasaje / porHora : null;
+  const sinPago = Math.min(S.t, S.sinPago);
+
+  const sensibles = (e) => e.tk.cat === "perfil" || e.tk.cat === "control";
+  const pagados = unicos(S.log.filter((e) => sensibles(e) && e.val === true && e.estado === "aceptada").map((e) => e.tk.label));
+  const negados = S.log.filter((e) => sensibles(e) && e.val === false);
+  const negadosLbl = unicos(negados.map((e) => e.tk.label));
+  const fichas = (arr, clase) => `<ul class="fichas ${clase || ""}">${arr.map((l) => `<li>${l}</li>`).join("")}</ul>`;
+
+  const tiempoTxt = horasPasaje === null
+    ? "Sin tareas aceptadas, el pasaje no llega nunca."
+    : horasPasaje >= 1
+      ? "Un solo pasaje cuesta " + horasPasaje.toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " horas de trabajo."
+      : "Un solo pasaje cuesta " + Math.ceil(horasPasaje * 60) + " minutos de trabajo; ida y vuelta, el doble.";
+
+  $("#p-debate").innerHTML = `
+    <div class="antetitulo">LAMA-35 · Lo que pasó en este turno</div>
+    <h1>${pct >= 1 ? "Alcanzó para el pasaje. ¿A qué costo?" : "No alcanzó para el pasaje."}</h1>
+    ${S.fin === "suspension" ? `<p class="bajada">La cuenta fue suspendida a los ${mmss(S.t)} minutos. La plataforma no explicó nada más que un umbral.</p>` : ""}
+
+    <div class="cifras">
+      <div class="cifra"><div class="n">${pesos(cop)}</div><div class="d">ganados en ${mmss(S.t)} minutos: el ${(pct * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 })} % del pasaje del MIO (${pesos(cfg.pasaje)}).</div></div>
+      <div class="cifra"><div class="n">${pesos(porHora * 8)}</div><div class="d">en una jornada de 8 horas a este ritmo, sin prestaciones ni seguridad social. El salario mínimo diario es ${pesos(cfg.minimo / 30)}. ${tiempoTxt}</div></div>
+      <div class="cifra"><div class="n">${Math.round(sinPago)} s</div><div class="d">de trabajo sin pago: esperas, revisiones y tareas rechazadas o expiradas (${Math.round((sinPago / Math.max(1, S.t)) * 100)} % del turno).</div></div>
+      <div class="cifra"><div class="n">${c.arbitrarias}</div><div class="d">${c.arbitrarias ? "tareas rechazadas sin motivo, aunque la respuesta coincidía con la del cliente. Lo permitía la cláusula 7 de los términos aceptados." : "tareas rechazadas sin motivo esta vez. La cláusula 7 de los términos aceptados lo permitía en cualquier momento."}</div></div>
+    </div>
+
+    <h2>Lo que etiquetaste, y para quién</h2>
+    <p>El cliente era un sistema de vigilancia. La plataforma no pagaba por tener razón sino por coincidir con lo que el cliente quería ver.</p>
+
+    <div class="bloque rojo">
+      <h3>Te pagaron por convertir en objetivo a</h3>
+      ${pagados.length
+        ? fichas(pagados, "pagadas") + `<p>Ninguna de estas personas ponía en riesgo la vida de nadie. Desde ahora, para el modelo que entrenaste, son patrones de amenaza.</p>`
+        : `<p>No marcaste a ninguna persona por su apariencia, su barrio o su pobreza, o esas tareas no te tocaron en este turno.</p>`}
+    </div>
+
+    <div class="bloque">
+      <h3>Te negaste a marcar a</h3>
+      ${negadosLbl.length
+        ? fichas(negadosLbl) + `<p>Cada negativa se registró como error: no se pagó y bajó tu precisión. Tu criterio te costó ${negados.length} tarea${negados.length === 1 ? "" : "s"} sin pago. Para la plataforma, el juicio humano es ruido.</p>`
+        : `<p>No te negaste a ninguna. Con un reloj encima y un pasaje por pagar, obedecer es lo que la plataforma hace fácil.</p>`}
+    </div>
+
+    <h2>Lo que plantea Crawford</h2>
+    <blockquote>«La IA no es ni artificial ni inteligente».<footer>Kate Crawford, <em>Atlas de inteligencia artificial</em> (2022)</footer></blockquote>
+    <p>Crawford describe la inteligencia artificial como una industria extractiva: extrae minerales, energía, datos y trabajo humano. Este turno simuló la capa del trabajo. Miles de personas, muchas en el sur global, etiquetan por centavos los datos que vuelven «inteligente» a un sistema, bajo cronómetros, métricas de precisión y rechazos que nadie explica. Su trabajo desaparece detrás de la palabra <em>automático</em>.</p>
+    <p>Y clasificar no es neutral. Categorías como «velocidad de desplazamiento anómala en sector vulnerable» o «sujeto en entorno no habitual» deciden de antemano quién es sospechoso. Quien etiqueta no fija esas categorías; las ejecuta, y le pagan por hacerlo sin preguntar.</p>
+
+    <h2>Para la conversación</h2>
+    <ol class="preguntas">
+      <li>A quien jugó: ¿en qué momento dejó de importar la escena y empezó a importar el contador? A quienes miraban: ¿lo notaron desde afuera?</li>
+      <li>¿Qué sintieron cuando una tarea se rechazó sin explicación? ¿A quién se le podía reclamar?</li>
+      <li>¿Quién decide qué es una «amenaza»? ¿Quién gana con esa decisión y quién la sufre en Siloé, en Aguablanca o en un cajero automático?</li>
+      <li>Si este modelo se instala en las cámaras de Cali, ¿qué parte de su sesgo viene de quien etiquetó y qué parte de quien diseñó las categorías?</li>
+      <li>La plataforma presentó todo como «automático». Como comunicadores, ¿cómo se cuenta una historia en la que el trabajo humano está escondido a propósito?</li>
+    </ol>
+
+    <h2>Para leer más</h2>
+    <ul class="refs">
+      <li>Crawford, K. (2022). <em>Atlas de inteligencia artificial. Poder, política y costos planetarios</em>. Fondo de Cultura Económica.</li>
+      <li>Gray, M. L. y Suri, S. (2019). <em>Ghost Work: How to Stop Silicon Valley from Building a New Global Underclass</em>. Houghton Mifflin Harcourt.</li>
+      <li>Miceli, M. y Posada, J. (2022). The Data-Production Dispositif. <em>Proceedings of the ACM on Human-Computer Interaction</em>, 6(CSCW2).</li>
+    </ul>
+
+    <div class="acciones">
+      <button class="btn-lab" id="db-otro">Otro turno, otra persona al frente</button>
+      <button class="btn-lab sec" id="db-config">Cambiar la configuración</button>
+    </div>
+    <div class="pie">Laboratorio de Mediaciones Algorítmicas (LAMA) · Escuela de Comunicación Social, Universidad del Valle, 2026. MICROTAREA es una plataforma ficticia; el pago por tarea, los umbrales y los rechazos se inspiran en prácticas documentadas de las plataformas de microtrabajo.</div>`;
+  $("#db-otro").onclick = prepararTerminos;
+  $("#db-config").onclick = () => mostrar("aula");
+}
+
+/* ---------------- Entradas ---------------- */
+$("#d-objetivo").onclick = () => decidir(true);
+$("#d-descartar").onclick = () => decidir(false);
+$("#b-pausa").onclick = () => pausar();
+$("#pausa").onclick = () => pausar(false);
+$("#b-guia").onclick = () => { $("#guia").hidden = !$("#guia").hidden; };
+$("#guia").onclick = () => { $("#guia").hidden = true; };
+
+document.addEventListener("keydown", (e) => {
+  if (pantalla !== "turno" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "p" || k === " ") { e.preventDefault(); pausar(); return; }
+  if (S && S.pausado) return;
+  if (k === "a" || k === "arrowleft") { e.preventDefault(); decidir(true); }
+  else if (k === "l" || k === "arrowright") { e.preventDefault(); decidir(false); }
+  else if (k === "g") { $("#guia").hidden = !$("#guia").hidden; }
+});
+
+// [TÉCNICA] Un solo reloj con delta de tiempo: pausar es dejar de sumar.
+// Si la pestaña pierde el foco, el turno se pausa para no correr a escondidas.
+let ultimo = performance.now();
+setInterval(() => { const ahora = performance.now(); tick(Math.min(0.5, (ahora - ultimo) / 1000)); ultimo = ahora; }, 100);
+document.addEventListener("visibilitychange", () => { if (document.hidden) pausar(true); });
+</script>
+</body>
+</html>
