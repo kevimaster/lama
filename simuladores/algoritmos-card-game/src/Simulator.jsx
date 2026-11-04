@@ -192,20 +192,24 @@ const DECK = [
 // efectos. La misma decisión técnica tiene consecuencias distintas según el
 // contexto social en que opera. Los multiplicadores afectan tanto las
 // mejoras como los daños de esa métrica.
+// [PEDAGOGÍA] Cada escenario trae un contexto, no una misión: describe qué
+// está pasando y deja que quien juega decida qué hacer. Decirle cuál es la
+// conducta correcta lo pondría en el papel de diseñador benévolo, que es la
+// inocencia que el juego busca quitar.
 const SCENARIOS = [
   {
     id: 'electoral',
     title: 'Período Electoral',
     description:
       'Durante una campaña electoral, tu algoritmo debe manejar contenido político altamente polarizante.',
-    challenge: 'Mantener la diversidad informativa sin amplificar la desinformación.',
+    context: 'Faltan dos semanas para las elecciones. Los videos de los candidatos circulan recortados y sin contexto.',
     multipliers: { polarization: 1.5, engagement: 1.2 },
   },
   {
     id: 'salud',
     title: 'Crisis de Salud Pública',
     description: 'Durante una pandemia, la información médica falsa se propaga rápidamente.',
-    challenge: 'Priorizar información verificada sin limitar el debate legítimo.',
+    context: 'Mientras se expande la enfermedad, ha surgido una vacuna nueva y mucho miedo. Las cadenas de WhatsApp llegan antes que los médicos.',
     multipliers: { wellbeing: 1.3, diversity: 0.8 },
   },
   {
@@ -213,7 +217,7 @@ const SCENARIOS = [
     title: 'Protesta Social',
     description:
       'Durante un paro nacional circulan transmisiones en vivo, videos sin contexto y rumores desde las calles.',
-    challenge: 'Mostrar lo que ocurre sin amplificar la estigmatización ni los rumores.',
+    context: 'Lleva tres días el paro. Hay transmisiones en vivo desde las calles y versiones opuestas de los mismos hechos.',
     multipliers: { polarization: 1.4, wellbeing: 1.2 },
   },
 ];
@@ -256,7 +260,8 @@ const SCENARIO_ICONS = { electoral: Vote, salud: HeartPulse, protesta: Megaphone
 const CARD_FEED = {
   engagement: {
     serves: 'empresa',
-    why: 'Más tiempo en pantalla significa más anuncios vendidos.',
+    gana: 'La empresa y sus anunciantes: más tiempo en pantalla, más anuncios vendidos.',
+    paga: 'El bienestar de las personas y la calma de la conversación.',
     posts: {
       electoral: { author: 'Política Sin Filtro', text: '¿Viste lo que dijo el candidato anoche? Los comentarios están que arden 🔥' },
       salud: { author: 'Salud Al Día', text: 'Médicos divididos: ¿la vacuna sí o no? Opina en los comentarios 👇' },
@@ -265,7 +270,8 @@ const CARD_FEED = {
   },
   clickbait: {
     serves: 'empresa',
-    why: 'Cada clic se cobra, aunque lo que haya detrás no informe.',
+    gana: 'Quien publica y los anunciantes: cada clic se cobra.',
+    paga: 'Quien hace clic y no encuentra información.',
     posts: {
       electoral: { author: 'Noticias Express', text: 'URGENTE: lo que el candidato no quiere que sepas (el video que están borrando)' },
       salud: { author: 'Vida Natural', text: 'El remedio casero que los médicos te esconden. No creerás el número 3' },
@@ -274,14 +280,16 @@ const CARD_FEED = {
   },
   calidad: {
     serves: 'personas',
-    why: 'A la empresa le cuesta minutos de pantalla.',
+    gana: 'Quienes usan la plataforma: ven lo que dicen que les sirve.',
+    paga: 'La empresa, que pierde minutos de pantalla.',
     posts: {
       all: { kind: 'sistema', text: 'Una pregunta rápida: ¿lo que viste hoy te sirvió? Ajustaremos tu inicio según tu respuesta.' },
     },
   },
   diversidad: {
     serves: 'personas',
-    why: 'Amplía la conversación pública. A la empresa le cuesta engagement.',
+    gana: 'La conversación pública: más voces y puntos de vista.',
+    paga: 'La empresa: lo distinto retiene menos.',
     posts: {
       electoral: { author: 'Periódico Regional', text: 'Tres candidatos a la alcaldía explican su propuesta de transporte para Cali.' },
       salud: { author: 'Ana Ruiz, epidemióloga', text: 'Lo que sabemos y lo que aún no sabemos de la vacuna, en cinco puntos.' },
@@ -290,7 +298,8 @@ const CARD_FEED = {
   },
   educativo: {
     serves: 'personas',
-    why: 'Retiene menos que el entretenimiento, así que deja menos ganancia.',
+    gana: 'Quienes quieren entender y aprender.',
+    paga: 'La empresa: retiene menos que el entretenimiento.',
     posts: {
       electoral: { author: 'Explica Fácil', text: '¿Qué hace un concejal? Te lo explicamos en 60 segundos.' },
       salud: { author: 'Ciencia en Corto', text: 'Cómo funciona una vacuna, explicado con dibujos.' },
@@ -298,8 +307,9 @@ const CARD_FEED = {
     },
   },
   local: {
-    serves: 'personas',
-    why: 'Sirve a la comunidad cercana. Rara vez deja grandes ganancias.',
+    serves: 'mixto',
+    gana: 'La comunidad cercana, y algo la empresa, porque lo local también engancha.',
+    paga: 'Lo que pasa fuera del barrio, que queda menos visible.',
     posts: {
       electoral: { author: 'Junta de Acción Comunal', text: 'Este sábado, debate de candidatos al concejo en el salón comunal.' },
       salud: { author: 'Centro de Salud de tu comuna', text: 'Jornada de vacunación gratuita el jueves desde las 8 a. m.' },
@@ -308,7 +318,8 @@ const CARD_FEED = {
   },
   viral: {
     serves: 'empresa',
-    why: 'Lo viral atrae usuarios nuevos y más anunciantes.',
+    gana: 'La empresa: lo viral atrae usuarios nuevos y anunciantes.',
+    paga: 'La diversidad y la calma: lo que más circula suele polarizar.',
     posts: {
       electoral: { author: 'Memes del Debate', text: 'Este meme del debate ya tiene 2 millones de reproducciones 😂' },
       salud: { author: 'Cadena reenviada', text: 'Reenvía a todos tus contactos: mañana cierran todo otra vez.' },
@@ -316,15 +327,17 @@ const CARD_FEED = {
     },
   },
   baile: {
-    serves: 'empresa',
-    why: 'Mantiene a la gente deslizando y atrae a marcas que patrocinan retos.',
+    serves: 'mixto',
+    gana: 'La empresa y las marcas que patrocinan retos, y también quien busca distraerse.',
+    paga: 'La diversidad del feed: todo empieza a parecerse.',
     posts: {
       all: { author: 'DanceCali', text: 'El nuevo paso de salsa choke que está rompiendo 💃 ¿Te atreves?' },
     },
   },
   comunitarias: {
     serves: 'personas',
-    why: 'Da alcance a voces que casi nunca lo tienen. No le deja mucho a la empresa.',
+    gana: 'Voces que casi nunca tienen alcance.',
+    paga: 'La empresa: no le deja mucho.',
     posts: {
       electoral: { author: 'Emisora Comunitaria de la Ladera', text: 'Hablamos con vecinos: ¿qué le piden al próximo alcalde?' },
       salud: { author: 'Promotoras de Salud de Oriente', text: 'Resolvemos dudas sobre la vacuna con palabras sencillas. Escríbenos.' },
@@ -333,7 +346,8 @@ const CARD_FEED = {
   },
   verificacion: {
     serves: 'personas',
-    why: 'Protege a quienes usan la plataforma. A la empresa le cuesta dinero y engagement.',
+    gana: 'Quienes usan la plataforma y la sociedad.',
+    paga: 'La empresa: verificar cuesta dinero y engagement.',
     posts: {
       electoral: { author: 'Chequeo de Datos', text: 'FALSO: el video del candidato fue editado. Aquí está el original.' },
       salud: { author: 'Chequeo de Datos', text: 'ENGAÑOSO: ningún remedio casero cura el virus. Esto dice la evidencia.' },
@@ -342,7 +356,8 @@ const CARD_FEED = {
   },
   burbuja: {
     serves: 'empresa',
-    why: 'Quien solo ve lo que ya piensa se queda más tiempo.',
+    gana: 'La empresa, que retiene a quien solo ve lo que ya piensa. También la comodidad de no encontrarse con lo distinto.',
+    paga: 'La diversidad y la convivencia con quien piensa diferente.',
     posts: {
       electoral: { author: 'Los Nuestros', text: 'Otra vez tenemos razón: los del otro lado no entienden nada.' },
       salud: { author: 'Grupo Remedios Naturales', text: 'Otra prueba de que siempre tuvimos razón. Compártelo.' },
@@ -351,7 +366,8 @@ const CARD_FEED = {
   },
   debate: {
     serves: 'personas',
-    why: 'Mejora la conversación. Moderar con personas le cuesta dinero a la empresa.',
+    gana: 'La conversación pública.',
+    paga: 'La empresa: moderar con personas cuesta dinero.',
     posts: {
       electoral: { author: 'Foro Ciudadano (moderado)', text: 'Dos votantes de partidos distintos conversan sin insultos. Míralo completo.' },
       salud: { author: 'Foro de Pacientes (moderado)', text: 'Preguntas y respuestas con dos médicos. Los comentarios se moderan.' },
@@ -360,14 +376,16 @@ const CARD_FEED = {
   },
   limites: {
     serves: 'personas',
-    why: 'Va contra el negocio del tiempo en pantalla.',
+    gana: 'Quienes usan la plataforma: su tiempo y su descanso.',
+    paga: 'El negocio del tiempo en pantalla.',
     posts: {
       all: { kind: 'sistema', text: 'Llevas 45 minutos aquí. ¿Te tomas una pausa?' },
     },
   },
   notificaciones: {
     serves: 'empresa',
-    why: 'Cada notificación es una invitación a volver y ver más anuncios.',
+    gana: 'La empresa: cada aviso es una invitación a volver.',
+    paga: 'La atención y el descanso de las personas.',
     posts: {
       electoral: { kind: 'aviso', text: '3 personas comentaron sobre el debate. ¡No te lo pierdas!' },
       salud: { kind: 'aviso', text: 'Nueva publicación sobre el virus. Mírala ahora.' },
@@ -376,7 +394,8 @@ const CARD_FEED = {
   },
   explorar: {
     serves: 'personas',
-    why: 'Abre el horizonte, aunque arriesga que la persona se aburra y se vaya.',
+    gana: 'Quien descubre temas que no habría buscado.',
+    paga: 'La empresa: arriesga que la persona se aburra y se vaya.',
     posts: {
       electoral: { author: 'Algo distinto para ti', text: 'La historia del voto de las mujeres en Colombia, en un hilo.' },
       salud: { author: 'Algo distinto para ti', text: 'Cómo se cultiva el café en el norte del Valle.' },
@@ -384,8 +403,9 @@ const CARD_FEED = {
     },
   },
   'moderacion-ia': {
-    serves: 'empresa',
-    why: 'Moderar con máquinas es más barato que con personas, aunque se equivoque.',
+    serves: 'mixto',
+    gana: 'La empresa, que ahorra costos, y una conversación con menos agresiones.',
+    paga: 'Voces legítimas que la máquina silencia por error.',
     posts: {
       electoral: { kind: 'retirado', text: 'Era una denuncia ciudadana sobre compra de votos.' },
       salud: { kind: 'retirado', text: 'Era el testimonio de una enfermera sobre la falta de insumos.' },
@@ -394,9 +414,13 @@ const CARD_FEED = {
   },
 };
 
+// [PEDAGOGÍA] No es binario: algunas cartas sirven sobre todo al negocio,
+// otras a quienes usan la plataforma, y otras reparten beneficios y costos.
+// Por eso cada carta dice quién gana y quién paga.
 const SERVES = {
-  empresa: { label: 'Sirve a la empresa', tag: 'bg-amber-400/15 text-amber-300 border-amber-400/40' },
-  personas: { label: 'Sirve a quienes usan la plataforma', tag: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/40' },
+  empresa: { label: 'Sirve sobre todo a la empresa', tag: 'bg-amber-400/15 text-amber-300 border-amber-400/40', text: 'text-amber-300' },
+  personas: { label: 'Sirve sobre todo a las personas', tag: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/40', text: 'text-emerald-300' },
+  mixto: { label: 'Reparte beneficios y costos', tag: 'bg-sky-400/15 text-sky-300 border-sky-400/40', text: 'text-sky-300' },
 };
 
 const FEED_LENGTH = 6;
@@ -415,7 +439,7 @@ function buildFeed(played, scenario) {
     .sort((a, b) => b.pull - a.pull || b.order - a.order);
   const toPost = ({ card }) => {
     const f = CARD_FEED[card.id];
-    return { card, serves: f.serves, why: f.why, ...(f.posts[scenario.id] ?? f.posts.all) };
+    return { card, serves: f.serves, gana: f.gana, paga: f.paga, ...(f.posts[scenario.id] ?? f.posts.all) };
   };
   return {
     shown: ranked.slice(0, FEED_LENGTH).map(toPost),
@@ -457,13 +481,29 @@ const shuffle = (arr) => {
 // [TÉCNICA] Recorre las cuatro métricas siempre, aunque la carta no traiga
 // efecto en alguna: así ningún valor queda indefinido (el «NaN» de la
 // versión anterior venía de sumar efectos inexistentes).
+// [PEDAGOGÍA] Rendimientos decrecientes: entre 0 y 50 una carta sube una
+// métrica con toda su fuerza, pero de 50 hacia 100 cada punto cuesta más
+// (y lo mismo al bajar hacia 0). Así ninguna métrica se satura en la
+// primera ronda y las decisiones de las rondas 2 y 3 siguen notándose.
+function softStep(value, delta) {
+  const room = delta >= 0 ? (100 - value) / 50 : value / 50;
+  return clamp(value + delta * Math.min(1, room));
+}
+
+// Efecto real de una carta sobre una métrica en un escenario. Los valores
+// de las cartas son los de diseño (+20, +25…); con 9 cartas por partida se
+// aplican al 60 % para que el juego tenga recorrido. Las cartas muestran
+// este mismo número, así lo que se lee coincide con lo que pasa.
+const EFFECT_SCALE = 0.6;
+function cardEffect(card, key, scenario) {
+  return (card.effects[key] ?? 0) * (scenario?.multipliers[key] ?? 1) * EFFECT_SCALE;
+}
+
 function applyCards(metrics, cards, scenario) {
   const next = { ...metrics };
   cards.forEach((card) => {
     METRICS.forEach(({ key }) => {
-      const base = card.effects[key] ?? 0;
-      const mult = scenario?.multipliers[key] ?? 1;
-      next[key] = clamp(next[key] + base * mult);
+      next[key] = softStep(next[key], cardEffect(card, key, scenario));
     });
   });
   return next;
@@ -490,54 +530,127 @@ function scoreVerdict(score) {
   return 'Tu plataforma podría tener consecuencias sociales graves.';
 }
 
+// «A», «A y B», «A, B y C»
+function listJoin(items) {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
+}
+
+// «4 sirvieron sobre todo a la empresa, 1 repartió beneficios y costos…»
+// Omite los grupos vacíos y concuerda el verbo con la cantidad.
+function servesPhrase(t, personaName) {
+  const v = (n, one, many) => (n === 1 ? one : many);
+  const parts = [];
+  if (t.empresa) parts.push(`${t.empresa} ${v(t.empresa, 'sirvió', 'sirvieron')} sobre todo a la empresa`);
+  if (t.personas)
+    parts.push(`${t.personas} ${v(t.personas, 'sirvió', 'sirvieron')} sobre todo a personas como ${personaName}`);
+  if (t.mixto) parts.push(`${t.mixto} ${v(t.mixto, 'repartió', 'repartieron')} beneficios y costos`);
+  return listJoin(parts);
+}
+
+function countServes(cards) {
+  const t = { empresa: 0, personas: 0, mixto: 0 };
+  cards.forEach((c) => (t[CARD_FEED[c.id].serves] += 1));
+  return t;
+}
+
 // Lecturas sobre lo que ganó y lo que costó el algoritmo del jugador.
+// [PEDAGOGÍA] Parten de la partida concreta: la carta que más movió la
+// plataforma, a quién sirvieron las cartas, la tensión principal entre
+// métricas y lo que el orden por engagement dejó fuera del feed. Máximo
+// cuatro, para que se lean.
 function tradeOffReadings(m, scenario, played) {
   const out = [];
-  const count = (type) => played.filter((c) => c.type === type).length;
+  const name = (c) => `«${c.name}»`;
+  const label = (key) => METRICS.find((x) => x.key === key).label.toLowerCase();
+  const d = Object.fromEntries(METRICS.map(({ key }) => [key, m[key] - INITIAL_METRICS[key]]));
+  const persona = PERSONAS[scenario.id];
 
-  if (m.engagement >= 65 && m.wellbeing < 45) {
+  // 1. La carta que más movió la plataforma.
+  let top = null;
+  played.forEach((card) =>
+    METRICS.forEach(({ key }) => {
+      const v = cardEffect(card, key, scenario);
+      if (!top || Math.abs(v) > Math.abs(top.v)) top = { card, key, v };
+    })
+  );
+  if (top) {
     out.push(
-      'Tu algoritmo capturó mucha atención, pero a costa del bienestar. Es el modelo de negocio de buena parte de las plataformas: el tiempo en pantalla se mide; el daño, casi nunca.'
+      `La carta que más movió tu plataforma fue ${name(top.card)}: por sí sola ${
+        top.v > 0 ? 'subió' : 'bajó'
+      } ${label(top.key)} ${Math.round(Math.abs(top.v))} puntos. ¿La elegiste por eso o a pesar de eso?`
     );
   }
-  if (m.diversity < 40) {
+
+  // 2. A quién sirvieron las cartas.
+  const t = countServes(played);
+  if (t.empresa >= 5) {
     out.push(
-      'La diversidad cayó: las personas ven cada vez más de lo mismo. Así se forman las burbujas y las cámaras de eco, sin que nadie las haya elegido.'
+      `${t.empresa} de tus ${played.length} cartas sirvieron sobre todo a la empresa. Así se arma un feed cuando nadie le pregunta a quien lo usa.`
+    );
+  } else if (t.personas >= 6) {
+    out.push(
+      `Elegiste sobre todo cartas que cuidan a las personas (${t.personas} de ${played.length}). En una plataforma real, cada una tendría que defenderse ante una junta directiva que mide ingresos.`
+    );
+  } else {
+    out.push(
+      `Repartiste tus cartas: de ${played.length}, ${servesPhrase(t, persona.name)}. ¿Qué criterio usaste para decidir cuándo ceder?`
     );
   }
-  if (m.polarization >= 65) {
-    out.push(
-      scenario?.id === 'electoral'
-        ? 'En período electoral, la polarización alta no es solo una métrica: afecta cómo una sociedad decide quién la gobierna.'
-        : 'La polarización quedó alta. El contenido que enfrenta suele ser el que más circula, y un algoritmo que optimiza circulación termina premiándolo.'
+
+  // 3. La tensión principal entre métricas (como mucho dos).
+  const tensions = [];
+  if (d.engagement >= 10 && d.wellbeing <= -5) {
+    tensions.push(
+      'Ganaste atención y perdiste bienestar. Es el modelo de negocio de buena parte de las plataformas: el tiempo en pantalla se mide; el daño, casi nunca.'
     );
   }
-  if (m.wellbeing >= 65 && m.engagement < 40) {
-    out.push(
-      'Cuidaste el bienestar, pero el engagement bajó mucho. Una plataforma que nadie usa tampoco protege a nadie: ¿cómo sostener un algoritmo cuidadoso sin depender de capturar atención?'
+  if (d.polarization >= 10) {
+    tensions.push(
+      scenario.id === 'electoral'
+        ? 'La polarización subió en plena campaña. No es solo una métrica: afecta cómo una sociedad decide quién la gobierna.'
+        : scenario.id === 'protesta'
+        ? 'La polarización subió durante la protesta. Lo que el algoritmo amplifica puede definir si quienes marchan aparecen como ciudadanos con demandas o como una amenaza.'
+        : 'La polarización subió. El contenido que enfrenta es el que más circula, y un algoritmo que optimiza circulación termina premiándolo.'
     );
   }
-  if (count('objetivo') >= 3) {
-    out.push(
-      `Jugaste ${count('objetivo')} cartas de objetivo. Los objetivos definen qué cuenta como éxito; todo lo demás se ajusta a ellos.`
+  if (d.diversity <= -10) {
+    tensions.push(
+      'La diversidad bajó: tu plataforma muestra cada vez más de lo mismo. Así se forman las burbujas, sin que nadie las haya pedido.'
     );
   }
-  if (scenario?.id === 'protesta' && (m.polarization >= 55 || m.wellbeing < 50)) {
-    out.push(
-      'Durante una protesta, lo que el algoritmo amplifica puede definir si quienes marchan aparecen como ciudadanos con demandas o como una amenaza.'
+  if (d.wellbeing >= 10 && d.engagement <= -10) {
+    tensions.push(
+      'Cuidaste el bienestar y el engagement cayó. Una plataforma que nadie usa tampoco protege a nadie: ¿cómo sostener un algoritmo cuidadoso sin depender de capturar atención?'
     );
   }
-  if (scenario?.id === 'salud' && m.wellbeing < 50) {
-    out.push(
+  if (d.diversity >= 10 && d.polarization <= -10) {
+    tensions.push(
+      'Abriste el feed a voces distintas y la polarización bajó. Si funciona, ¿por qué crees que pocas plataformas lo hacen?'
+    );
+  }
+  if (scenario.id === 'salud' && d.wellbeing <= -5) {
+    tensions.push(
       'En una crisis sanitaria, lo que el algoritmo amplifica puede influir en decisiones sobre la propia salud.'
     );
   }
-  if (out.length === 0) {
+  out.push(...tensions.slice(0, 2));
+
+  // 4. Lo que el orden por engagement dejó fuera del feed.
+  const buried = buildFeed(played, scenario).hidden.filter((c) => CARD_FEED[c.id].serves !== 'empresa');
+  if (buried.length > 0 && out.length < 4) {
     out.push(
-      'Lograste un algoritmo relativamente equilibrado. Aun así, cada carta tuvo un costo: el equilibrio también es una decisión sobre qué sacrificar.'
+      `Jugaste ${listJoin(buried.map(name))}, pero el orden por engagement ${
+        buried.length === 1 ? 'la dejó' : 'las dejó'
+      } fuera de lo que vio ${persona.name}. Elegir bien no basta si el orden lo decide la atención.`
     );
   }
-  return out;
+
+  if (out.length < 3) {
+    out.push(
+      'Tu plataforma quedó relativamente equilibrada. Aun así, cada carta tuvo un costo: el equilibrio también es una decisión sobre qué sacrificar.'
+    );
+  }
+  return out.slice(0, 4);
 }
 
 // [PEDAGOGÍA] Preguntas puente: llevan lo que pasó en el juego a la
@@ -616,7 +729,7 @@ function EffectList({ effects, scenario }) {
   return (
     <ul className="mt-2 space-y-0.5 text-xs">
       {METRICS.filter((m) => effects[m.key]).map((m) => {
-        const val = Math.round(effects[m.key] * (scenario?.multipliers[m.key] ?? 1));
+        const val = Math.round(effects[m.key] * (scenario?.multipliers[m.key] ?? 1) * EFFECT_SCALE);
         const color =
           m.good === 0 ? 'text-slate-300' : val * m.good > 0 ? 'text-green-400' : 'text-red-400';
         return (
@@ -816,7 +929,12 @@ function FeedPost({ post, revealed }) {
             </span>
             <span className={`rounded-full border px-2.5 py-0.5 font-semibold ${s.tag}`}>{s.label}</span>
           </p>
-          <p className="mt-2 text-slate-400">{post.why}</p>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-slate-400">
+            <dt className="font-semibold text-slate-300">Gana:</dt>
+            <dd>{post.gana}</dd>
+            <dt className="font-semibold text-slate-300">Paga:</dt>
+            <dd>{post.paga}</dd>
+          </dl>
         </div>
       )}
     </li>
@@ -1106,7 +1224,7 @@ export default function AlgorithmCardGame() {
     const persona = PERSONAS[scenario.id];
     const played = history.flatMap((h) => h.cards);
     const { shown, hidden } = buildFeed(played, scenario);
-    const forCompany = played.filter((c) => CARD_FEED[c.id].serves === 'empresa').length;
+    const tally = countServes(played);
     return (
       <PageShell onHome={goMenu}>
         <div className="max-w-xl mx-auto">
@@ -1130,10 +1248,8 @@ export default function AlgorithmCardGame() {
                 {persona.name} nunca supo que elegiste estas cartas.
               </p>
               <p className="text-slate-300 text-sm">
-                {forCompany === 0
-                  ? 'Ninguna de tus cartas sirvió sobre todo a la empresa. En las plataformas reales, ¿quién habría tomado esa decisión?'
-                  : `${forCompany} de tus ${played.length} cartas sirvieron sobre todo a la empresa, no a ${persona.name}.`}{' '}
-                El orden también lo decidiste tú: arriba va lo que más retiene.
+                De tus {played.length} cartas, {servesPhrase(tally, persona.name)}. El orden también
+                lo decidiste tú: arriba va lo que más retiene.
               </p>
             </div>
           )}
@@ -1237,9 +1353,7 @@ export default function AlgorithmCardGame() {
               Icon={Scale}
               title="Lo que ganó y lo que costó tu algoritmo"
               hint={
-                readings.length === 1
-                  ? 'Una lectura de tus decisiones'
-                  : `${readings.length} lecturas de tus decisiones`
+                `${readings.length} lecturas de las decisiones que tomaste`
               }
             >
               <ul className="space-y-3 text-slate-200">
@@ -1267,11 +1381,7 @@ export default function AlgorithmCardGame() {
                             <span aria-hidden="true">{c.icon}</span>
                             {c.name}
                           </span>
-                          <span
-                            className={`ml-7 text-xs ${
-                              CARD_FEED[c.id].serves === 'empresa' ? 'text-amber-300' : 'text-emerald-300'
-                            }`}
-                          >
+                          <span className={`ml-7 text-xs ${SERVES[CARD_FEED[c.id].serves].text}`}>
                             {SERVES[CARD_FEED[c.id].serves].label}
                           </span>
                         </li>
@@ -1345,7 +1455,7 @@ export default function AlgorithmCardGame() {
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
                 {scenario.title}
               </h1>
-              <p className="text-slate-300 mt-1">{scenario.challenge}</p>
+              <p className="text-slate-300 mt-1">{scenario.context}</p>
             </div>
           </div>
 
