@@ -1,3 +1,37 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body {
+  background: #0d1120;
+  font-optical-sizing: auto;
+}
+
+/* Abanico de la portada: cada carta se reparte desde el mazo hasta su
+   lugar. Es la única animación que no responde a una acción. */
+.abanico-carta {
+  transform-origin: 50% 110%;
+  transform: translateX(var(--x)) rotate(var(--r));
+  animation: repartir 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d);
+}
+
+@keyframes repartir {
+  from {
+    transform: translateX(0) translateY(40px) rotate(0deg);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(var(--x)) rotate(var(--r));
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abanico-carta {
+    animation: none;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}
