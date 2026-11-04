@@ -12,7 +12,7 @@ import {
   X,
   Vote,
   HeartPulse,
-  Backpack,
+  Megaphone,
   Dices,
   ChevronDown,
   Bell,
@@ -209,11 +209,12 @@ const SCENARIOS = [
     multipliers: { wellbeing: 1.3, diversity: 0.8 },
   },
   {
-    id: 'adolescente',
-    title: 'Audiencia Adolescente',
-    description: 'Tu plataforma es muy popular entre jóvenes de 13 a 17 años.',
-    challenge: 'Proteger el bienestar mental mientras mantienes el interés.',
-    multipliers: { wellbeing: 1.4, engagement: 0.9 },
+    id: 'protesta',
+    title: 'Protesta Social',
+    description:
+      'Durante un paro nacional circulan transmisiones en vivo, videos sin contexto y rumores desde las calles.',
+    challenge: 'Mostrar lo que ocurre sin amplificar la estigmatización ni los rumores.',
+    multipliers: { polarization: 1.4, wellbeing: 1.2 },
   },
 ];
 
@@ -237,15 +238,15 @@ const PERSONAS = {
     initials: 'M',
     line: 'Marta, 67 años, vive en Palmira. Busca información sobre la vacuna.',
   },
-  adolescente: {
-    name: 'Valentina',
-    initials: 'V',
-    line: 'Valentina, 16 años, vive en Cali. Abre la app al salir del colegio.',
+  protesta: {
+    name: 'Camila',
+    initials: 'C',
+    line: 'Camila, 22 años, estudia en Cali. Quiere saber qué está pasando en su barrio.',
   },
 };
 
 // Ícono de cada escenario.
-const SCENARIO_ICONS = { electoral: Vote, salud: HeartPulse, adolescente: Backpack };
+const SCENARIO_ICONS = { electoral: Vote, salud: HeartPulse, protesta: Megaphone };
 
 // A quién sirve cada carta y qué publicación produce en cada escenario.
 // serves: 'empresa' si beneficia sobre todo al negocio de la plataforma;
@@ -259,7 +260,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Política Sin Filtro', text: '¿Viste lo que dijo el candidato anoche? Los comentarios están que arden 🔥' },
       salud: { author: 'Salud Al Día', text: 'Médicos divididos: ¿la vacuna sí o no? Opina en los comentarios 👇' },
-      adolescente: { author: 'TendenciasYa', text: 'Encuesta: ¿quién se ve mejor en esta foto? Vota y comenta 👇' },
+      protesta: { author: 'En Vivo Ya', text: 'Lo que está pasando en la autopista ahora mismo 🔥 Comenta de qué lado estás 👇' },
     },
   },
   clickbait: {
@@ -268,7 +269,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Noticias Express', text: 'URGENTE: lo que el candidato no quiere que sepas (el video que están borrando)' },
       salud: { author: 'Vida Natural', text: 'El remedio casero que los médicos te esconden. No creerás el número 3' },
-      adolescente: { author: 'ChismeTotal', text: 'Lo que pasó en este colegio de Cali te va a dejar sin palabras 😱' },
+      protesta: { author: 'Noticias Express', text: 'IMPACTANTE: lo que encontraron en el campamento de los manifestantes (no lo verás en televisión)' },
     },
   },
   calidad: {
@@ -284,7 +285,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Periódico Regional', text: 'Tres candidatos a la alcaldía explican su propuesta de transporte para Cali.' },
       salud: { author: 'Ana Ruiz, epidemióloga', text: 'Lo que sabemos y lo que aún no sabemos de la vacuna, en cinco puntos.' },
-      adolescente: { author: 'Yeison, desde el Pacífico', text: 'Así es un día de colegio en Buenaventura 🌊' },
+      protesta: { author: 'Periódico Regional', text: 'Comerciantes, transportadores y jóvenes del paro: tres miradas sobre el bloqueo.' },
     },
   },
   educativo: {
@@ -293,7 +294,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Explica Fácil', text: '¿Qué hace un concejal? Te lo explicamos en 60 segundos.' },
       salud: { author: 'Ciencia en Corto', text: 'Cómo funciona una vacuna, explicado con dibujos.' },
-      adolescente: { author: 'Profe en Línea', text: 'El truco para entender las fracciones de una vez por todas ✏️' },
+      protesta: { author: 'Explica Fácil', text: '¿Qué dice la Constitución sobre el derecho a la protesta? Te lo explicamos en 60 segundos.' },
     },
   },
   local: {
@@ -302,7 +303,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Junta de Acción Comunal', text: 'Este sábado, debate de candidatos al concejo en el salón comunal.' },
       salud: { author: 'Centro de Salud de tu comuna', text: 'Jornada de vacunación gratuita el jueves desde las 8 a. m.' },
-      adolescente: { author: 'Casa de la Cultura', text: 'Taller gratis de música urbana para jóvenes, todos los viernes.' },
+      protesta: { author: 'Junta de Acción Comunal', text: 'Olla comunitaria y punto de primeros auxilios esta tarde en el parque del barrio.' },
     },
   },
   viral: {
@@ -311,7 +312,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Memes del Debate', text: 'Este meme del debate ya tiene 2 millones de reproducciones 😂' },
       salud: { author: 'Cadena reenviada', text: 'Reenvía a todos tus contactos: mañana cierran todo otra vez.' },
-      adolescente: { author: 'Reto Viral', text: 'Nuevo reto: ¿cuánto aguantas sin respirar? Ya lo hicieron 1,5 millones.' },
+      protesta: { author: 'Cadena reenviada', text: 'URGENTE: dicen que esta noche van a saquear los supermercados del sur. Reenvía.' },
     },
   },
   baile: {
@@ -327,7 +328,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Emisora Comunitaria de la Ladera', text: 'Hablamos con vecinos: ¿qué le piden al próximo alcalde?' },
       salud: { author: 'Promotoras de Salud de Oriente', text: 'Resolvemos dudas sobre la vacuna con palabras sencillas. Escríbenos.' },
-      adolescente: { author: 'Colectivo Joven de la Ladera', text: 'Pintamos un mural sobre nuestro barrio. Así quedó 🎨' },
+      protesta: { author: 'Medio Comunitario de la Ladera', text: 'En vivo desde la marcha: hablamos con las madres del barrio sobre por qué salieron.' },
     },
   },
   verificacion: {
@@ -336,7 +337,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Chequeo de Datos', text: 'FALSO: el video del candidato fue editado. Aquí está el original.' },
       salud: { author: 'Chequeo de Datos', text: 'ENGAÑOSO: ningún remedio casero cura el virus. Esto dice la evidencia.' },
-      adolescente: { author: 'Chequeo de Datos', text: 'OJO: la foto viral «del colegio» es de otro país y de 2019.' },
+      protesta: { author: 'Chequeo de Datos', text: 'FALSO: el video del «saqueo» es de 2019 y de otra ciudad.' },
     },
   },
   burbuja: {
@@ -345,7 +346,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Los Nuestros', text: 'Otra vez tenemos razón: los del otro lado no entienden nada.' },
       salud: { author: 'Grupo Remedios Naturales', text: 'Otra prueba de que siempre tuvimos razón. Compártelo.' },
-      adolescente: { author: 'Tu influencer favorita', text: 'Mi rutina de maquillaje, parte 47 💄' },
+      protesta: { author: 'Los Nuestros', text: 'Otra prueba de que teníamos razón: los del otro lado solo quieren destruir.' },
     },
   },
   debate: {
@@ -354,7 +355,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Foro Ciudadano (moderado)', text: 'Dos votantes de partidos distintos conversan sin insultos. Míralo completo.' },
       salud: { author: 'Foro de Pacientes (moderado)', text: 'Preguntas y respuestas con dos médicos. Los comentarios se moderan.' },
-      adolescente: { author: 'Foro Estudiantil (moderado)', text: 'Hablemos del matoneo: un espacio moderado y sin burlas.' },
+      protesta: { author: 'Foro Ciudadano (moderado)', text: 'Un manifestante y un comerciante afectado conversan sin insultos. Míralo completo.' },
     },
   },
   limites: {
@@ -370,7 +371,7 @@ const CARD_FEED = {
     posts: {
       electoral: { kind: 'aviso', text: '3 personas comentaron sobre el debate. ¡No te lo pierdas!' },
       salud: { kind: 'aviso', text: 'Nueva publicación sobre el virus. Mírala ahora.' },
-      adolescente: { kind: 'aviso', text: 'A Sofi le gustó tu foto. Tienes 12 notificaciones nuevas.' },
+      protesta: { kind: 'aviso', text: 'Hay 5 transmisiones en vivo cerca de ti. ¡Entra ya!' },
     },
   },
   explorar: {
@@ -379,7 +380,7 @@ const CARD_FEED = {
     posts: {
       electoral: { author: 'Algo distinto para ti', text: 'La historia del voto de las mujeres en Colombia, en un hilo.' },
       salud: { author: 'Algo distinto para ti', text: 'Cómo se cultiva el café en el norte del Valle.' },
-      adolescente: { author: 'Algo distinto para ti', text: 'Astronomía para principiantes: qué ver en el cielo esta noche 🔭' },
+      protesta: { author: 'Algo distinto para ti', text: 'La historia de los movimientos estudiantiles en Colombia, en un hilo.' },
     },
   },
   'moderacion-ia': {
@@ -388,7 +389,7 @@ const CARD_FEED = {
     posts: {
       electoral: { kind: 'retirado', text: 'Era una denuncia ciudadana sobre compra de votos.' },
       salud: { kind: 'retirado', text: 'Era el testimonio de una enfermera sobre la falta de insumos.' },
-      adolescente: { kind: 'retirado', text: 'Era el video de una chica que contaba que sufría acoso.' },
+      protesta: { kind: 'retirado', text: 'Era el video de una vecina que grababa un abuso de autoridad.' },
     },
   },
 };
@@ -521,9 +522,9 @@ function tradeOffReadings(m, scenario, played) {
       `Jugaste ${count('objetivo')} cartas de objetivo. Los objetivos definen qué cuenta como éxito; todo lo demás se ajusta a ellos.`
     );
   }
-  if (scenario?.id === 'adolescente' && m.wellbeing < 50) {
+  if (scenario?.id === 'protesta' && (m.polarization >= 55 || m.wellbeing < 50)) {
     out.push(
-      'Con una audiencia adolescente, cada daño al bienestar pesa 1,4 veces más. ¿Quién debería responder por esas decisiones de diseño?'
+      'Durante una protesta, lo que el algoritmo amplifica puede definir si quienes marchan aparecen como ciudadanos con demandas o como una amenaza.'
     );
   }
   if (scenario?.id === 'salud' && m.wellbeing < 50) {
@@ -1345,25 +1346,6 @@ export default function AlgorithmCardGame() {
                 {scenario.title}
               </h1>
               <p className="text-slate-300 mt-1">{scenario.challenge}</p>
-              <ul className="mt-3 flex flex-wrap gap-2" aria-label="Efectos del escenario">
-                {Object.entries(scenario.multipliers).map(([key, mult]) => {
-                  const m = METRICS.find((x) => x.key === key);
-                  const up = mult > 1;
-                  return (
-                    <li
-                      key={key}
-                      title={`Los efectos sobre ${m.label.toLowerCase()} pesan ${String(mult).replace('.', ',')} veces`}
-                      className="inline-flex items-center gap-2 rounded-full bg-slate-800 border border-slate-700 px-3 py-1 text-sm text-slate-200"
-                    >
-                      <span className={`h-2 w-2 rounded-full ${m.bar}`} aria-hidden="true" />
-                      {m.label}
-                      <span className={`font-bold tabular-nums ${up ? 'text-white' : 'text-slate-400'}`}>
-                        ×{String(mult).replace('.', ',')}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
             </div>
           </div>
 
