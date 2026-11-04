@@ -58,7 +58,6 @@ h1{font-family:var(--display);font-weight:800;font-stretch:92%;font-size:clamp(1
 .tiempo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ritmo{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 10px}
 .ritmo-lbl{font-size:.78rem;font-weight:700;color:var(--tinta-2);letter-spacing:.01em}
-.ritmo-nota{grid-column:1/-1;font-size:.74rem;color:var(--tinta-3);font-variant-numeric:tabular-nums}
 .velocidad button{min-width:62px}
 
 /* ─── Rejilla principal ─── */
@@ -521,12 +520,11 @@ dialog::backdrop{background:rgba(8,16,13,.6);backdrop-filter:blur(3px)}
            no qué tan rápido se propaga el rumor (eso es un parámetro del escenario). -->
       <div class="ritmo">
         <span class="ritmo-lbl" id="lblRitmo">Ritmo del reloj</span>
-        <div class="velocidad" role="group" aria-labelledby="lblRitmo" aria-describedby="notaRitmo">
+        <div class="velocidad" role="group" aria-labelledby="lblRitmo">
           <button type="button" data-vel="1" aria-pressed="false" title="Cada hora del barrio dura 1,6 segundos">Lento</button>
           <button type="button" data-vel="2" aria-pressed="true" title="Cada hora del barrio dura 0,8 segundos">Normal</button>
           <button type="button" data-vel="4" aria-pressed="false" title="Cada hora del barrio dura 0,4 segundos">Rápido</button>
         </div>
-        <span class="ritmo-nota" id="notaRitmo">Cada hora del barrio pasa en 0,8 s · no cambia el rumor</span>
       </div>
     </div>
   </div>
@@ -535,12 +533,12 @@ dialog::backdrop{background:rgba(8,16,13,.6);backdrop-filter:blur(3px)}
 <main class="rejilla">
   <section class="mapa" id="mapa" aria-label="Mapa del barrio con las personas y sus contactos">
     <canvas id="lienzo" role="img" aria-label="Mapa del barrio. Cada círculo es una persona; su anillo indica si no se ha enterado, duda, cree el rumor o lo desmintió."></canvas>
-    <button type="button" class="mensaje" id="mensaje" aria-expanded="true" aria-label="Mensaje que circula">
+    <button type="button" class="mensaje plegado" id="mensaje" aria-expanded="false" aria-label="Mensaje que circula">
       <span class="icono" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5v-8Z"/></svg></span>
       <div><small id="mensajeOrigen">Mensaje que circula</small><p id="mensajeTexto"></p></div>
     </button>
-    <div class="leyenda" id="leyenda">
-      <button type="button" class="leyenda-cab" id="btnLeyenda" aria-expanded="true">Estados</button>
+    <div class="leyenda plegada" id="leyenda">
+      <button type="button" class="leyenda-cab" id="btnLeyenda" aria-expanded="false">Estados</button>
       <div class="leyenda-items">
       <div><span class="punto" style="background:var(--nadie)"></span>No le ha llegado</div>
       <div><span class="punto pasa"></span>Le llegó y lo dejó pasar</div>
@@ -1927,8 +1925,10 @@ function reiniciar() {
   estado.aparicion = performance.now();
   $('#cronica').innerHTML = '<li class="vacia">Aquí aparecerá lo que vaya pasando en el barrio. Todavía no ha llegado ningún mensaje: pulsa Iniciar.</li>';
   $('#ficha').hidden = true;
-  $('#pista').style.opacity = 1;
-  plegarMensaje(false); plegarLeyenda(false); estado.lecturaVista = false;
+  // Para no recargar la entrada, el mensaje y los estados empiezan plegados;
+  // la pista flotante solo se muestra en la misión.
+  $('#pista').style.opacity = estado.modo === 'mision' ? 1 : 0;
+  plegarMensaje(true); plegarLeyenda(true); estado.lecturaVista = false;
   $('#btnReiniciar').classList.remove('invita'); $('#btnPlegar').classList.remove('invita');
   bloquearDensidad(false); bloquearEscenario(false);
   clearTimeout(estado.tCierre); $('#detCronica').classList.remove('recordar');
@@ -2946,7 +2946,7 @@ function fijarModo(m) {
   document.querySelectorAll('.modos button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === m)));
   $('#mision').hidden = m !== 'mision';
   document.querySelectorAll('.solo-mision').forEach(e => { e.hidden = m !== 'mision'; });
-  $('#pista').textContent = m === 'mision' ? 'Las personas con anillo lima te esperan: toca una para conversar' : 'El mensaje está por llegar: pulsa Iniciar';
+  $('#pista').textContent = m === 'mision' ? 'Las personas con anillo lima te esperan: toca una para conversar' : '';
   actualizarPasos(); if (estado.sim) actualizarRuta();
   notaMision();
 }
@@ -2957,9 +2957,6 @@ document.querySelectorAll('.modos button').forEach(b => b.onclick = () => {
 document.querySelectorAll('.velocidad button').forEach(b => b.onclick = () => {
   estado.velRep = +b.dataset.vel;
   document.querySelectorAll('.velocidad button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-  // Una hora simulada son 4 pasos de tickMs(): 1,6 s a ritmo lento.
-  const seg = (4 * tickMs() / 1000).toLocaleString('es-CO', { maximumFractionDigits: 1 });
-  $('#notaRitmo').textContent = `Cada hora del barrio pasa en ${seg} s · no cambia el rumor`;
 });
 $('#detTabla').addEventListener('toggle', e => { if (e.target.open) pintarTabla(); });
 $('#detCronica').addEventListener('toggle', e => { if (e.target.open) e.target.classList.remove('recordar'); });
