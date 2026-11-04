@@ -853,18 +853,20 @@ const PageShell = ({ children, onHome }) => (
 
 // Abanico de la portada: las cinco cartas de la primera mano del juego.
 const FAN_IDS = ['burbuja', 'debate', 'baile', 'clickbait', 'educativo'];
+// [TÉCNICA] La separación entre cartas (--s) depende del ancho de pantalla,
+// para que el abanico nunca invada la columna del título.
 const FAN = [
-  { x: '-168%', r: '-16deg', d: '0ms' },
-  { x: '-84%', r: '-8deg', d: '90ms' },
-  { x: '0%', r: '0deg', d: '180ms' },
-  { x: '84%', r: '8deg', d: '270ms' },
-  { x: '168%', r: '16deg', d: '360ms' },
+  { x: 'calc(var(--s) * -2)', r: '-16deg', d: '0ms' },
+  { x: 'calc(var(--s) * -1)', r: '-8deg', d: '90ms' },
+  { x: '0px', r: '0deg', d: '180ms' },
+  { x: 'calc(var(--s) * 1)', r: '8deg', d: '270ms' },
+  { x: 'calc(var(--s) * 2)', r: '16deg', d: '360ms' },
 ];
 
 function CardFan() {
   const cards = FAN_IDS.map((id) => DECK.find((c) => c.id === id));
   return (
-    <div className="relative h-56 sm:h-72 w-full select-none overflow-x-clip lg:overflow-visible" aria-hidden="true">
+    <div className="relative h-56 sm:h-72 w-full select-none overflow-x-clip [--s:3.4rem] sm:[--s:5.2rem] lg:[--s:2.8rem] xl:[--s:4.9rem]" aria-hidden="true">
       {cards.map((card, i) => {
         const t = CARD_TYPES[card.type];
         return (
