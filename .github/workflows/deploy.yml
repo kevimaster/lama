@@ -73,6 +73,11 @@ jobs:
           cp CNAME _site/CNAME
           # Assets (logo, imágenes)
           if [ -d assets ]; then cp -r assets _site/assets; fi
+          # Salas de revisión privadas (no enlazadas desde el catálogo)
+          if [ -d revision ]; then
+            cp -r revision _site/revision
+            find _site/revision -name '.DS_Store' -delete
+          fi
           # HTML simulators
           for dir in simuladores/*/; do
             sim=$(basename "$dir")

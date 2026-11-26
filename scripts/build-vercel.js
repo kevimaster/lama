@@ -41,6 +41,10 @@ if (fs.existsSync(cname)) cp(cname, path.join(SITE, "CNAME"));
 const assets = path.join(ROOT, "assets");
 if (fs.existsSync(assets)) cp(assets, path.join(SITE, "assets"));
 
+// Salas de revisión privadas (no enlazadas desde el catálogo)
+const revision = path.join(ROOT, "revision");
+if (fs.existsSync(revision)) cp(revision, path.join(SITE, "revision"));
+
 // ── Simulators ───────────────────────────────────────────────────────────────
 const entries = fs.readdirSync(SIMS, { withFileTypes: true })
   .filter(e => e.isDirectory() && !e.name.startsWith("_"))
